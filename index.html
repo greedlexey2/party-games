@@ -2,41 +2,32 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' wss://mathioboard.com ws: wss:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="theme-color" content="#120e33">
+<meta name="theme-color" content="#ffffff">
 <title>Игра</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=15">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800;900&family=Sofia+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=16">
 <style>
-  body { padding: 14px 16px calc(20px + env(safe-area-inset-bottom)); }
+  body { padding: calc(14px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom)); }
   main { max-width: 520px; margin: 0 auto; }
-  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; min-height: 36px; }
-  .top .score { font-family: var(--display); color: var(--gold); font-size: 20px; }
-  .hero { padding: 48px 4px 24px; text-align: center; }
-  .hero h1 { font-size: 30px; line-height: 1.1; }
-  .opts { display: grid; gap: 10px; margin-top: 16px; }
-  .q { font-size: 19px; font-weight: 700; line-height: 1.3; }
-  .status { text-align: center; padding: 14px; font-weight: 700; }
-  .big-msg { font-family: var(--display); font-size: 24px; text-align: center; margin: 22px 0 8px; }
-  .board .cat { grid-template-columns: repeat(var(--n,5), minmax(0, 1fr)); }
-  .codein { font-family: var(--mono); font-size: 26px; font-weight: 800; letter-spacing: .3em; text-align: center; text-transform: uppercase; }
-  .codein::placeholder { font-family: 'Golos Text', system-ui, sans-serif; font-size: 16px; font-weight: 500; letter-spacing: normal; text-transform: none; }
-  .err { margin: 0; color: #ff9aa0; font-weight: 600; text-align: center; }
-  .or { display: flex; align-items: center; gap: 12px; margin: 30px 0 22px; color: var(--mute); font-size: 14px; }
-  .or::before, .or::after { content: ''; flex: 1; height: 2px; background: var(--line); }
-  a.btn { display: block; text-align: center; text-decoration: none; }
-  .top span:first-child, .hero h1, .q, .big-msg { overflow-wrap: anywhere; }
-  .top span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-right: 12px; }
-  .board .cname { grid-column: 1 / -1; background: none; border: 0; padding: 6px 2px 0; color: var(--mute); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
-  .cell { min-height: 48px; font-size: 15px; }
+  .top { display: flex; align-items: baseline; gap: 12px; margin-bottom: 18px; }
+  .top .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+  .hero { padding: 13vh 0 26px; }
+  .hero p { margin: 12px 0 0; }
+  .codein { font-family: var(--display); font-weight: 900; font-size: 40px; letter-spacing: .12em; text-transform: uppercase; height: 68px; }
+  .codein::placeholder { letter-spacing: .12em; color: #8d949e; }
+  .err { margin: 0; color: #b3121d; font-weight: 700; }
+  .other { margin-top: 44px; }
+  .status { margin: 16px 0 0; font-weight: 700; }
+  .btn.wide { width: 100%; }
 </style>
 </head>
 <body>
 <main id="app"></main>
-<script src="config.js?v=15"></script><script src="common.js?v=15"></script>
+<script src="config.js?v=16"></script><script src="common.js?v=16"></script>
 <script>
 let pid = null;
 try { pid = localStorage.getItem('pid'); } catch {}
@@ -53,73 +44,62 @@ const net = connect({
   full() { joined = false; S = null; renderHome('В комнате ' + ROOM + ' уже нет мест.'); },
   noRoom() { joined = false; S = null; renderHome('Комнаты с кодом ' + ROOM + ' нет. Проверь код или спроси у ведущего новую ссылку.'); },
   needName() { joined = false; renderJoin(); },
-  rejected() { joined = false; S = null; app.innerHTML = `<div class="hero"><h1>Хост не пустил</h1><p class="mute">Можно попробовать ещё раз</p><button class="btn" onclick="location.reload()">Ещё раз</button></div>`; },
-  closed() { joined = false; S = null; app.innerHTML = `<div class="hero pop"><h1>Игра уже идёт</h1><p class="mute" style="margin-top:12px">Вход закрыт. Если ты уже играл(а) — введи то же имя, что было.</p><button class="btn" style="margin-top:18px" onclick="renderJoin()">Ввести имя</button></div>`; },
+  rejected() { joined = false; S = null; say('Ведущий не пустил', 'Возможно, он тебя не узнал. Войди ещё раз под понятным именем.', 'Попробовать ещё раз', () => renderJoin()); },
+  closed() { joined = false; S = null; say('Игра уже идёт', 'Новых гостей сейчас не пускают. Если ты уже в игре, введи то же имя, и ведущий вернёт тебя.', 'Ввести имя', () => renderJoin()); },
+  error(m) { say('Не получилось войти', m.text, 'Попробовать ещё раз', () => location.reload()); },
   pid(m) { pid = m.pid; try { localStorage.setItem('pid', pid); } catch {} },
   state(m) { S = m.s; S.at = Date.now(); joined = true; render(); },
 });
 
+function paint(html, mode) { document.body.className = gameClass(mode); app.innerHTML = html; }
+function say(title, text, button, act) {
+  paint(`<div class="hero"><h1>${esc(title)}</h1><p>${esc(text)}</p></div>${button ? `<button class="btn wide" id="sayBtn">${esc(button)}</button>` : ''}`);
+  if (button) $('#sayBtn').onclick = act;
+}
 function renderJoin(err) {
-  app.innerHTML = `<div class="hero">
-    <p class="tag">Комната ${esc(ROOM)}</p>
-    <h1 style="margin-top:16px">Как тебя зовут?</h1>
-    <p class="mute">Напиши имя — под ним ты будешь в таблице очков.</p>
-  </div>
+  paint(`<div class="hero"><h1>Как тебя зовут?</h1><p class="mute">Комната ${esc(ROOM)}. Имя увидят все.</p></div>
   <form id="jf" class="col">
-    <input id="nm" maxlength="20" placeholder="Имя" autocomplete="off" required>
-    ${err ? `<p class="err">${esc(err)}</p>` : ''}
-    <button class="btn">Отправить заявку</button>
-  </form>`;
+    <input id="nm" maxlength="20" placeholder="Имя" aria-label="Имя" autocomplete="off" required>
+    ${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
+    <button class="btn wide">Войти</button>
+  </form>`);
   $('#jf').onsubmit = e => {
     e.preventDefault(); name = $('#nm').value.trim(); if (!name) return;
-        net.send({ t: 'join', room: ROOM, pid, name });
+    net.send({ t: 'join', room: ROOM, pid, name });
   };
   $('#nm').focus();
 }
 // Home: enter a room code, or become a host and create a room.
 function renderHome(err) {
-  app.innerHTML = `<div class="hero">
-    <p class="tag">Игры для компании</p>
-    <h1 style="margin-top:16px">Есть код комнаты?</h1>
-    <p class="mute">Его покажет ведущий на своём экране, рядом с QR-кодом.</p>
-  </div>
+  paint(`<div class="hero"><h1>Введи код комнаты</h1><p class="mute">Он на экране у ведущего, рядом с QR-кодом.</p></div>
   <form id="rf" class="col">
-    <input id="code" maxlength="6" placeholder="Например, K7QX" autocomplete="off" autocapitalize="characters" class="codein" required>
-    ${err ? `<p class="err">${esc(err)}</p>` : ''}
-    <button class="btn">Войти в комнату</button>
+    <input id="code" maxlength="6" placeholder="K7QX" aria-label="Код комнаты" autocomplete="off" autocapitalize="characters" class="codein" required>
+    ${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}
+    <button class="btn wide">Войти в комнату</button>
   </form>
-  <div class="or"><span>или</span></div>
-  <div class="col center">
-    <p class="mute" style="margin:0">Хочешь провести игру сам?</p>
-    <a class="btn ghost" href="host.html?new=1">Создать комнату</a>
-  </div>`;
+  <div class="other"><p class="mute">Ведёшь игру сам? Комната создастся сразу, без регистрации.</p><a class="btn soft wide" href="host.html?new=1">Создать комнату</a></div>`);
   $('#rf').onsubmit = e => {
     e.preventDefault();
     const c = $('#code').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (c) location.search = '?room=' + c;
   };
 }
-if (ROOM) app.innerHTML = '<p class="center mute" style="margin-top:40vh">Подключаемся…</p>';
-else renderHome();
+if (ROOM) say('Подключаемся…', 'Комната ' + ROOM); else renderHome();
 
-function topBar() {
-  return `<div class="top"><span class="mute">${esc(S.me.name)}</span><span class="score">${fmt(S.me.score)}</span></div>`;
-}
+const topBar = () => `<div class="top"><span class="who">${esc(S.me.name)}</span>${S.mode === 'wheel' ? '' : `<span class="num">${fmt(S.me.score)}</span>`}</div>`;
 
 function render() {
   if (!S || !S.me) return renderJoin();
-  if (S.me.status === 'pending') {
-    app.innerHTML = `<div class="hero pop">${S.me.reclaim ? `<p class="tag">Возвращение</p><h1 style="margin-top:16px">Ведущий подтвердит, что это ты</h1><p class="mute" style="margin-top:12px">Тогда вернутся и твои очки. Не закрывай страницу.</p>` : `<p class="tag">Заявка отправлена</p><h1 style="margin-top:16px">Ждём ведущего</h1><p class="mute" style="margin-top:12px">Он запустит всех в комнату, когда соберёмся. Не закрывай страницу.</p>`}<p class="namecard">${esc(S.me.name)}</p></div>`;
-    return;
-  }
+  if (S.me.status === 'pending') return S.me.reclaim
+    ? say(S.me.name + ', это ты?', 'Ведущий сейчас подтвердит, и твои очки вернутся. Не закрывай страницу.')
+    : say('Ждём ведущего', S.me.name + ', он видит твою заявку и скоро откроет вход. Не закрывай страницу.');
   let h = topBar();
-  if (S.mode === 'lobby') {
-    h += `<div class="big-msg">Ты в комнате</div><p class="center mute">Скоро начнём. Смотри на большой экран.</p>
-      <h3 style="margin:24px 0 10px;font-size:15px" class="mute">Игроки · ${S.players.length}</h3>${leaderboard(S.players, pid)}`;
-  } else if (S.mode === 'final') {
-    h += `<div class="big-msg">Итоги</div>${podiumHtml(S.players)}`;
-  } else if (S.mode === 'mill' && S.mill) h += mill(S.mill);
+  if (S.mode === 'lobby') h += `<h1>Скоро начнём</h1><p class="mute">Ведущий выбирает игру.</p>${leaderboard(S.players)}`;
+  else if (S.mode === 'final') h += `<h1>Итоги</h1>${podiumHtml(S.players)}`;
+  else if (S.mode === 'mill' && S.mill) h += mill(S.mill);
   else if (S.mode === 'melody' && S.melody) h += melody(S.melody);
+  else if (S.mode === 'wheel' && S.wheel) h += wheel(S.wheel);
+  document.body.className = gameClass(S.mode);
   app.innerHTML = h;
 
   app.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { net.send({ t: 'answer', i: +b.dataset.a }); navigator.vibrate && navigator.vibrate(20); });
@@ -128,47 +108,44 @@ function render() {
 }
 
 function mill(m) {
-  let h = `<div class="row" style="justify-content:space-between"><span class="tag">Вопрос ${m.idx + 1} из ${m.total}</span><span class="num gold">${fmt(m.value)}</span></div>
-    <p class="q">${esc(m.q)}</p><div class="opts">`;
+  const done = m.phase !== 'question';
+  let h = `<div class="row"><span class="grow mute">Вопрос ${m.idx + 1} из ${m.total}</span><span class="num">${fmt(m.value)}</span></div>
+    <p class="q" style="margin-top:10px">${esc(m.q)}</p><div class="opts">`;
   m.a.forEach((t, i) => {
-    let c = '';
-    if (m.hidden.includes(i)) c = 'gone';
-    if (m.mine === i) c = 'sel';
-    if (m.phase !== 'question') { if (i === m.correct) c = 'right'; else if (m.mine === i) c = 'wrong'; }
-    const dis = m.phase !== 'question' || m.mine !== undefined || m.hidden.includes(i);
-    h += `<button class="opt ${c}" ${dis ? 'disabled' : `data-a="${i}"`}><span><b>${L[i]}:</b> ${esc(t)}</span></button>`;
+    const c = done ? (i === m.correct ? 'right' : m.mine === i ? 'wrong' : '') : m.mine === i ? 'sel' : m.hidden.includes(i) ? 'gone' : '';
+    const dis = done || m.mine !== undefined || m.hidden.includes(i);
+    h += `<button class="opt ${c}" ${dis ? 'disabled' : `data-a="${i}"`}><b>${L[i]}</b><span class="grow">${esc(t)}</span></button>`;
   });
   h += `</div>` + lifelinesHtml(m, S.at);
-  if (m.phase === 'question') h += `<div class="status ${m.mine !== undefined ? 'gold' : 'mute'}">${m.mine === undefined ? 'Выбери ответ'
-    : m.answered >= m.players ? 'Ответ принят. Ведущий сейчас покажет правильный'
-    : `Ответ принят. Ответили ${m.answered} из ${m.players}`}</div>`;
-  else h += m.mine === m.correct
-    ? `<div class="big-msg pop" style="color:var(--ok)">+${fmt(m.value)}</div>`
-    : `<div class="status" style="color:var(--bad)">${m.mine === undefined ? 'Ты не успел(а) ответить' : 'Мимо'}</div>`;
-  return h;
+  if (done) return h + (m.mine === m.correct ? `<p class="status num" style="font-size:44px">+${fmt(m.value)}</p>` : `<p class="status">${m.mine === undefined ? 'Время вышло, ответа от тебя нет' : 'Мимо'}</p>`);
+  return h + `<p class="status">${m.mine === undefined ? 'Выбери ответ' : m.answered >= m.players ? 'Ответ принят. Ведущий сейчас покажет правильный' : `Ответ принят. Ответили ${m.answered} из ${m.players}`}</p>`;
 }
 
 function melody(m) {
-  let h = '';
-  if (m.phase === 'board') {
-    if (m.last) h += `<div class="panel center pop" style="margin-bottom:14px"><div class="mute" style="font-size:13px">Это была</div><div style="font-weight:800;font-size:18px">${esc(m.last.answer)}</div>
-      <div class="${m.last.winner ? 'gold' : 'mute'}" style="margin-top:4px">${m.last.winner ? esc(m.last.winner) + ' +' + m.last.points : 'Никто не угадал'}</div></div>`;
-    h += m.chooserIsMe ? `<div class="status gold">Твой выбор — нажми клетку</div>`
-      : `<div class="status mute">${m.chooserName ? 'Выбирает ' + esc(m.chooserName) : 'Хост выбирает клетку'}</div>`;
-    h += boardHtml(m, m.chooserIsMe);
-  } else {
-    h += `<div class="center" style="margin:8px 0 22px"><span class="tag">${esc(m.cur.cat)}</span> <span class="num gold" style="margin-left:6px">${m.cur.points}</span></div>`;
-    if (m.phase === 'open') {
-      h += m.lockedMe
-        ? `<button class="buzz" disabled>МИМО</button><p class="center mute" style="margin-top:20px">В этот раз ты уже отвечал(а) — −${m.cur.points}</p>`
-        : `<button class="buzz" id="buzz">ОТВЕТИТЬ</button><p class="center mute" style="margin-top:24px">Знаешь песню? Жми первым.<br>Ошибка: −${m.cur.points}</p>`;
-    } else if (m.phase === 'buzzed') {
-      h += m.buzzIsMe
-        ? `<div class="big-msg pop" style="color:var(--gold);font-size:30px">Ты отвечаешь!</div><p class="center">Говори название вслух</p>`
-        : `<button class="buzz" disabled>ЖДИ</button><p class="center" style="margin-top:20px">Отвечает <b>${esc(m.buzzName)}</b></p>`;
-      if (m.buzzIsMe && lastBuzz !== m.cur.c + '-' + m.cur.r) { lastBuzz = m.cur.c + '-' + m.cur.r; navigator.vibrate && navigator.vibrate([60, 40, 60]); }
-    }
-  }
+  if (m.phase === 'board') return (m.last ? `<div class="plate" style="margin-bottom:16px"><div class="q">${esc(m.last.answer)}</div>
+      <div class="mute">${m.last.winner ? esc(m.last.winner) + ', +' + m.last.points : 'Никто не угадал'}</div></div>` : '') +
+    `<h2 style="margin-bottom:16px">${m.chooserIsMe ? 'Твой выбор. Нажми клетку' : m.chooserName ? 'Выбирает ' + esc(m.chooserName) : 'Ведущий выбирает клетку'}</h2>` + boardHtml(m, m.chooserIsMe);
+  let h = `<div class="row" style="margin-bottom:26px"><h2 class="grow">${esc(m.cur.cat)}</h2><span class="num" style="font-size:44px">${m.cur.points}</span></div>`;
+  if (m.phase === 'open') return h + (m.lockedMe
+    ? `<button class="buzz" disabled>Мимо</button><p class="center">Твоя попытка уже была: −${m.cur.points}</p>`
+    : `<button class="buzz" id="buzz">Знаю!</button><p class="center">Кто первый нажал, тот и отвечает. Ошибка: −${m.cur.points}</p>`);
+  const k = m.cur.c + '-' + m.cur.r;
+  if (m.buzzIsMe && lastBuzz !== k) { lastBuzz = k; navigator.vibrate && navigator.vibrate([60, 40, 60]); }
+  return h + (m.buzzIsMe ? `<div class="buzzed"><div class="name">Отвечай!</div><p style="margin:8px 0 0">Назови песню вслух</p></div>`
+    : `<button class="buzz" disabled>Жди</button><p class="center">Отвечает ${esc(m.buzzName)}</p>`);
+}
+
+// One team against the questions: phones only show what is going on, the answer is spoken aloud.
+function wheel(w) {
+  let h = versusHtml(w) + '<div style="height:22px"></div>';
+  if (w.phase === 'over') return h + `<h1>${w.experts > w.viewers ? 'Команда победила' : w.experts < w.viewers ? 'Победили вопросы' : 'Ничья'}</h1>`;
+  if (w.phase === 'ready' || w.phase === 'spin') return h + wheelSvg(w, S.at) + (w.captainIsMe ? '<p class="status center">Ты капитан: за тобой ответ команды</p>' : '');
+  if (w.phase === 'envelope') return h + `<h1>${w.box ? 'Чёрный ящик' : 'Конверт ' + (w.idx + 1)}</h1>${w.from ? `<p>Вопрос прислал: ${esc(w.from)}</p>` : ''}<div style="margin-top:18px">${w.box ? blackBox() : wheelSvg(w, S.at)}</div>`;
+  if (w.phase === 'think') h += clockHtml(w, S.at) + '<div style="height:20px"></div>';
+  if (w.phase === 'answer') h += `<h1 style="margin-bottom:16px">${w.captainIsMe ? 'Капитан, отвечай!' : w.captainName ? 'Отвечает ' + esc(w.captainName) : 'Время вышло. Отвечайте!'}</h1>`;
+  if (w.phase === 'result') h += `<h1 style="margin-bottom:16px">${w.lastOk ? 'Верно!' : 'Неверно'}</h1>`;
+  h += `<div class="plate"><p class="q">${esc(w.q)}</p>${w.phase === 'result' ? `<p style="margin:14px 0 0">Ответ: <b>${esc(w.answer)}</b></p>` : ''}</div>`;
+  if (w.phase === 'question') h += '<p class="status">Слушайте вопрос. Время пойдёт после гонга</p>';
   return h;
 }
 </script>

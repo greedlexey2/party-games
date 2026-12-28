@@ -4,114 +4,134 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' wss://mathioboard.com ws: wss:; object-src 'none'; base-uri 'none'; form-action 'self'">
-<meta name="theme-color" content="#120e33">
-<title>Пульт хоста</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src blob:; connect-src 'self' wss://mathioboard.com ws: wss:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="theme-color" content="#ffffff">
+<title>Пульт ведущего</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=15">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800;900&family=Sofia+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=16">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
 <style>
+  html { scroll-padding-top: 70px; }
   body { padding: 0 0 40px; }
-  header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg); z-index: 10; }
-  header h1 { font-size: 18px; }
-  .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); }
-  .tabs button { padding: 7px 16px; border-radius: 999px; font-weight: 700; color: var(--mute); }
-  .tabs button.on { background: var(--line); color: var(--ink); }
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; padding: 20px 24px; max-width: 1500px; margin: 0 auto; }
-  @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); padding: 14px 16px; } header { padding: 12px 16px; } }
-  aside { display: flex; flex-direction: column; gap: 16px; }
-  aside h3 { font-size: 14px; color: var(--mute); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-  .invite { display: flex; gap: 14px; align-items: center; }
-  #qr { background: #fff; padding: 8px; border-radius: 10px; flex: none; line-height: 0; }
-  #qr img, #qr canvas { width: 116px !important; height: 116px !important; }
-  .url { font-family: var(--display); font-size: 14px; word-break: break-all; }
-  .pl { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); }
-  .pl:last-child { border: 0; }
-  .pl .sc { font-family: var(--display); color: var(--gold); min-width: 56px; text-align: right; }
-  .stage { min-height: 60vh; }
-  .stage-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
-  .stage-head h2 { font-size: 20px; min-width: 0; overflow-wrap: anywhere; }
-  .stage-head .tag { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .stage, .stage *, aside, .panel { min-width: 0; }
-  .gamecard .grow, .pl .grow { overflow-wrap: anywhere; }
-  aside h3 { flex-wrap: wrap; gap: 8px; }
-  @media (max-width: 520px) {
-    header { gap: 10px; flex-wrap: wrap; }
-    header h1 { font-size: 16px; }
-    .tabs button { padding: 6px 12px; font-size: 14px; }
-    .stage-head h2 { font-size: 17px; }
-    .controls .btn { flex: 1 1 auto; }
-    .qbar > div { font-size: 18px; padding: 16px 34px; }
-    .opts2 .opt > span { min-height: 56px; font-size: 16px; }
-  }
-  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; align-items: center; }
-  .mill { display: grid; grid-template-columns: minmax(0,1fr) 210px; gap: 24px; align-items: start; }
-  @media (max-width: 1100px) { .mill { grid-template-columns: 1fr; } .mill .ladder { display: none; } }
-  .opts2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin-top: 22px; }
-  @media (max-width: 700px) { .opts2 { grid-template-columns: 1fr; } }
-  .opts2 .opt > span { min-height: 68px; font-size: 19px; }
-  .qbar > div { font-size: clamp(20px, 2.2vw, 30px); }
-  .hint { font-size: 13px; color: var(--mute); }
-  .hint b { color: var(--ok); }
-  .gamecard { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--well); border: 1px solid var(--line); }
-  .gamecard .k { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); }
-  .lobby-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 700px) { .lobby-grid { grid-template-columns: 1fr; } }
-  .now-cell { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; padding: 16px 18px; border-radius: 14px; background: var(--well); border: 1px solid var(--gold); margin-bottom: 16px; }
-  .roomcode { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 2px solid var(--line); }
-  .roomcode .mute { font-size: 13px; font-weight: 700; }
-  .roomcode b { font-family: var(--mono); font-size: 30px; font-weight: 800; letter-spacing: .18em; color: var(--gold); flex: 1; }
-  .now-cell .who { font-family: var(--display); font-size: 22px; }
-  .buzzed { margin-bottom: 16px; padding: 18px 20px; border-radius: 14px; background: var(--sel); color: #1f0d00; border: 3px solid #a54800; box-shadow: 0 6px 0 #a54800; }
-  .buzzed .k { font-family: var(--mono); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
-  .buzzed .name { font-family: var(--display); font-size: clamp(30px, 7vw, 64px); line-height: 1.05; margin-top: 6px; overflow-wrap: anywhere; }
-  .buzzed .btn.ghost { color: #1f0d00; background: rgba(255,255,255,.35); border-color: #a54800; box-shadow: 0 3px 0 #a54800; }
+  header { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; padding: 10px 24px; position: sticky; top: 0; background: #fff; color: var(--ink); z-index: 10; }
+  header h1 { font-size: 30px; }
+  .tabs { display: flex; gap: 18px; }
+  .tabs button { padding: 8px 0; font-weight: 700; color: var(--mute); border-radius: 0; }
+  .tabs button.on { color: var(--ink); text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  #hcode { font-family: var(--display); font-weight: 900; font-size: 30px; letter-spacing: .08em; line-height: 1; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 372px; min-height: calc(100vh - 62px); }
+  .layout > * { min-width: 0; }
+  .stage { padding: 30px 32px 40px; }
+  aside { background: #fff; color: var(--ink); padding: 26px 24px 40px; display: flex; flex-direction: column; gap: 34px; --on: var(--ink); --on-mute: var(--mute); --btn: var(--ink); --btn-ink: #fff; }
+  aside h3 { margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
+  aside h3 .btn { font-family: "Sofia Sans", system-ui, sans-serif; font-weight: 800; }
+  aside #side { display: flex; flex-direction: column; gap: 34px; }
+  aside select { width: auto; min-height: 40px; padding: 4px 8px; font-size: 15px; }
+  aside p { margin: 0; }
+  .invite { display: flex; gap: 16px; align-items: center; }
+  #qr { flex: none; line-height: 0; }
+  #qr img, #qr canvas { width: 128px !important; height: 128px !important; }
+  .url { font-weight: 700; font-size: 15px; word-break: break-all; }
+  #code { font-family: var(--display); font-weight: 900; font-size: 84px; line-height: .8; letter-spacing: .04em; }
+  .pl { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+  .pl .sc { font-family: var(--display); font-weight: 900; font-size: 24px; min-width: 42px; text-align: center; }
+  .pl .grow { font-weight: 600; line-height: 1.2; }
+  #side .pl { gap: 5px; } #side .pl .icon-btn { width: 36px; }
+  .ask { background: var(--yellow); margin: 0 -24px; padding: 18px 24px; --on-mute: #4d4215; }
+  .ask .icon-btn { background: #fff; }
+  .stage-head { display: flex; align-items: center; gap: 10px 14px; margin-bottom: 22px; flex-wrap: wrap; }
+  .stage-head h2 { flex: 1 1 260px; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; align-items: center; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 32px; align-items: start; }
+  .stage .q { font-size: clamp(23px, 2.3vw, 34px); }
+  .stage .opts { grid-template-columns: 1fr 1fr; }
+  .peek { margin: 14px 0 0; font-weight: 600; }
+  .now { margin-bottom: 24px; }
+  .now p { margin: 6px 0 0; }
+
+  /* the shelf: three boxes */
+  .shelf { display: grid; gap: 14px; }
+  .box { background: var(--g); color: var(--on); padding: 22px 24px 24px; }
+  .box > .row h2 { font-size: clamp(38px, 4.6vw, 62px); line-height: .9; flex: 1 1 auto; overflow-wrap: break-word; }
+  .game { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+  .game b { display: block; line-height: 1.2; }
+  .game .icon-btn { background: transparent; color: inherit; }
+  .box .games { margin-top: 14px; }
+
+  /* wheel desk */
+  .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 400px); gap: 36px; align-items: start; }
+  .answer { margin: 18px 0 0; font-size: 19px; }
+  .answer b { display: block; font-family: var(--display); font-weight: 900; font-size: 34px; line-height: 1.05; }
+  .desk .pads { margin-top: 30px; }
+  .secs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+  .secs input { width: 96px; }
+  .secs .on { background: var(--yellow); color: var(--ink); box-shadow: none; }
+  .pads { display: flex; flex-wrap: wrap; gap: 8px; }
+  .slot { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+  .file { position: relative; overflow: hidden; }
+  .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; min-height: 0; }
+  .file:focus-within { outline: 3px solid currentColor; outline-offset: 3px; }
+
   /* editor */
-  .ed { max-width: 980px; margin: 0 auto; padding: 20px 24px; }
-  @media (max-width: 700px) { .ed { padding: 14px 16px; } }
-  .eq { display: grid; gap: 8px; padding: 14px; border-radius: 12px; background: var(--well); border: 1px solid var(--line); }
-  .eq .ans { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  @media (max-width: 600px) { .eq .ans { grid-template-columns: 1fr; } }
-  .eq .ans label { display: flex; gap: 8px; align-items: center; }
-  .eq .ans input[type=radio] { width: 20px; height: 20px; accent-color: var(--ok); flex: none; }
-  .ecells { display: grid; grid-template-columns: 80px 1fr; gap: 6px 8px; align-items: center; }
-  label.lbl { font-size: 13px; color: var(--mute); font-weight: 700; }
-  details summary { cursor: pointer; color: var(--gold); font-weight: 700; }
-  code { background: var(--well); padding: 1px 6px; border-radius: 6px; }
+  .ed { max-width: 900px; margin: 0 auto; padding: 26px 24px; }
+  .edbar { display: flex; gap: 10px; justify-content: space-between; position: sticky; top: 62px; background: #fff; padding: 8px 0 12px; z-index: 5; }
+  .list { display: flex; flex-direction: column; gap: 40px; margin-top: 28px; }
+  .eq { display: grid; gap: 10px; }
+  .eq .ans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .eq .ans label, .check { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+  .eq .ans b { font-family: var(--display); font-weight: 900; font-size: 24px; }
+  .ecells { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .lbl { font-weight: 700; display: grid; gap: 6px; }
+  .edlist { display: flex; flex-direction: column; gap: 14px; }
+  details { margin: 22px 0 0; } details > summary { cursor: pointer; font-weight: 700; }
+  code { font: inherit; font-weight: 800; }
+
+  @media (max-width: 1180px) { .cols { grid-template-columns: minmax(0, 1fr); } .cols .ladder { display: none; } .desk { grid-template-columns: minmax(0, 1fr); } .desk .wheel { max-width: 380px; margin: 0; } }
+  @media (max-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr); } .stage { padding: 22px 16px 32px; } aside { padding: 26px 16px 40px; } .ask { margin: 0 -16px; padding: 16px; } header { padding: 8px 16px; } .ed { padding: 16px; } }
+  @media (max-width: 560px) {
+    header { gap: 4px 16px; } header h1, #soundBtn span, header > .grow, #conn:empty { display: none; } #hcode { margin-left: auto; }
+    .stage .opts, .eq .ans, .two { grid-template-columns: minmax(0, 1fr); }
+    .box { padding: 18px 16px 20px; margin: 0 -16px; } .shelf { gap: 0; }
+    .controls .btn { flex: 1 1 auto; }
+    .game { flex-wrap: wrap; } .game .grow { flex: 1 1 55%; }
+  }
 </style>
 </head>
 <body>
 <header>
   <h1>Пульт</h1>
-  <div class="tabs"><button data-tab="live" class="on">Игра</button><button data-tab="editor">Редактор игр</button></div>
+  <div class="tabs"><button data-tab="live" class="on">Игра</button><button data-tab="editor">Вопросы</button></div>
   <span class="grow"></span>
-  <span class="tag" id="hcode" title="Код комнаты" style="font-size:15px;white-space:nowrap;letter-spacing:.15em"></span>
-  <span id="conn" class="mute" style="font-size:13px"></span>
+  <span id="conn" class="small" role="status"></span>
+  <span id="hcode" title="Код комнаты"></span>
+  <button class="btn sm soft" id="soundBtn"></button>
 </header>
 
 <div id="live" hidden class="layout">
   <section class="stage" id="stage"></section>
   <aside>
-    <div class="panel" id="roomPanel">
-      <div class="roomcode"><span class="mute">Код комнаты</span><b id="code">····</b>
-        <button class="btn sm ghost" id="newRoomBtn" title="Создать новую пустую комнату">Новая комната</button></div>
-      <div class="row wrap" style="margin-bottom:14px"><button class="btn sm" id="tvBtn" title="Чистый экран для телевизора: без кнопок и ответов">Экран для ТВ</button><button class="btn sm ghost" id="tvCopy" title="Скопировать ссылку на экран для ТВ">Ссылка для ТВ</button></div>
-      <button class="btn sm ghost" id="deviceBtn" style="margin-bottom:14px" title="Ссылка, по которой ты откроешь этот пульт и свои игры на другом телефоне или компьютере">Мой пульт на другом устройстве</button>
-      <h3>Вход в комнату <button class="btn sm" id="openBtn"></button></h3>
-      <p class="mute" id="closedNote" style="margin:0;font-size:14px">Вход закрыт — новые гости не попадут. Вылетевшие игроки могут вернуться: та же ссылка или то же имя.</p>
-    </div>
-    <div class="panel" id="invitePanel">
-      <h3>Пригласить гостей <select id="urlSel" style="width:auto;padding:4px 8px;font-size:12px"></select></h3>
-      <div class="invite"><div id="qr"></div><div class="col" style="gap:6px"><div class="url" id="url"></div><span class="mute" style="font-size:13px">Гости на одном Wi-Fi с этим компьютером</span></div></div>
+    <div id="asks"></div>
+    <div id="roomPanel" class="col" style="gap:16px">
+      <div class="row wrap" style="justify-content:space-between;align-items:flex-end"><span id="code">····</span><button class="btn sm soft" id="openBtn"></button></div>
+      <p class="mute small" id="closedNote">Новые гости не зайдут. Кто вылетел, вернётся по той же ссылке или под тем же именем.</p>
+      <div id="invitePanel" class="col">
+        <div class="invite"><div id="qr"></div><div><div class="url" id="url"></div><p class="mute small" style="margin-top:6px">Гости должны быть в одном Wi-Fi с этим компьютером</p></div></div>
+        <select id="urlSel" aria-label="Адрес для гостей"></select>
+      </div>
+      <div class="row wrap"><button class="btn sm" id="tvBtn">Экран для ТВ</button><button class="btn sm soft" id="tvCopy">Ссылка для ТВ</button></div>
+      <div class="row wrap"><button class="btn sm soft" id="deviceBtn">Пульт на другом устройстве</button><button class="btn sm soft" id="newRoomBtn">Новая комната</button></div>
     </div>
     <div id="side"></div>
+    <details id="soundPanel" style="margin:0"><summary>Звуки</summary><div class="col" style="margin-top:14px"><div class="pads" id="pads"></div>
+      <p class="mute small">Кнопки играют на экране ТВ и на этом пульте, если там включён звук. Любой звук можно заменить своим файлом. Он останется в этом браузере, поэтому для ТВ открой экран ТВ на этом же устройстве.</p><div id="slots"></div></div></details>
   </aside>
 </div>
 
 <div id="editor" hidden class="ed"></div>
 
-<script src="config.js?v=15"></script><script src="common.js?v=15"></script>
+<script src="config.js?v=16"></script><script src="sound.js?v=16"></script><script src="common.js?v=16"></script>
 <script>
 const LADDER = [100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 125000, 250000, 500000, 1000000];
 // This device's host id: anyone can be a host, no password. Games are kept per host id.
@@ -127,17 +147,18 @@ let S = null, tab = 'live', showHint = false, draft = null, step = 100;
 
 const net = connect({
   open() { $('#conn').textContent = ''; net.send({ t: 'host', owner, room: roomCode }); },
-  close() { $('#conn').textContent = 'нет связи…'; },
+  close() { $('#conn').textContent = 'Нет связи, переподключаюсь'; },
   room(m) {
     const changed = m.code !== roomCode;
     roomCode = m.code; store.set('hostRoom', roomCode);
     history.replaceState(null, '', location.pathname + '?room=' + roomCode);
     $('#code').textContent = roomCode; $('#hcode').textContent = roomCode;
-    if (changed) { S = null; toast('Комната ' + roomCode); }
+    if (changed) { if (S) toast('Комната ' + roomCode); S = null; }
     setTab(tab);
   },
+  sfx(m) { m.name === 'stop' ? Snd.stop() : Snd.play(m.name); },
   state(m) {
-    const first = !S; S = m.s; S.at = Date.now();
+    const first = !S; S = m.s; S.at = Date.now(); wheelSounds(S.wheel);
     if (first) initInvite();
     renderLive();
     if (tab === 'editor' && !draft) renderEditorList();
@@ -154,22 +175,23 @@ const tvLink = () => S && S.watch ? location.origin + location.pathname.replace(
 $('#tvBtn').onclick = () => { const l = tvLink(); if (l) window.open(l, '_blank', 'noopener'); };
 $('#tvCopy').onclick = async () => {
   const l = tvLink(); if (!l) return;
-  try { await navigator.clipboard.writeText(l); toast('Ссылка на экран для ТВ скопирована — открой её в браузере телевизора или ноутбука'); }
+  try { await navigator.clipboard.writeText(l); toast('Ссылка скопирована. Открой её на телевизоре или ноутбуке'); }
   catch { prompt('Открой эту ссылку на телевизоре или ноутбуке:', l); }
 };
 $('#deviceBtn').onclick = async () => {
   const link = location.origin + location.pathname + '?key=' + encodeURIComponent(owner);
-  try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована. Не отправляй её гостям — это ключ к твоим играм.'); }
+  try { await navigator.clipboard.writeText(link); toast('Ссылка скопирована. Не отправляй её гостям: это ключ к твоим играм.'); }
   catch { prompt('Скопируй ссылку и открой на другом устройстве. Никому её не отправляй:', link); }
 };
 $('#newRoomBtn').onclick = () => {
-  if (confirm('Создать новую пустую комнату? Гости из этой комнаты в новую не перейдут — им нужен новый код.')) send('newRoom');
+  if (confirm('Создать новую пустую комнату? Гости не перейдут сами, им нужен новый код.')) send('newRoom');
 };
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
 function setTab(t) {
   tab = t;
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   $('#live').hidden = t !== 'live'; $('#editor').hidden = t !== 'editor';
+  paintBody();
   if (t === 'editor') draft ? renderDraft() : renderEditorList();
 }
 const send = (t, o = {}) => net.send({ t, ...o });
@@ -180,7 +202,7 @@ function initInvite() {
   const here = location.origin + location.pathname.replace(/host(\.html)?$/, '');
   const q = '?room=' + roomCode;
   const opts = (window.GAME_SERVER ? [here] : local ? S.urls.map(u => u + '/') : [here, ...S.urls.map(u => u + '/')]).map(u => u + q);
-  if (window.GAME_SERVER) $('#url').nextElementSibling.textContent = 'Отсканируй камерой телефона';
+  if (window.GAME_SERVER) $('#url').nextElementSibling.textContent = 'Гости наводят камеру на код';
   if (!opts.length) opts.push(location.origin + '/' + q);
   let saved; try { saved = localStorage.getItem('inviteUrl'); } catch {}
   const sel = $('#urlSel');
@@ -196,63 +218,77 @@ function drawQr(u) {
   if (window.QRCode) new QRCode($('#qr'), { text: u, width: 232, height: 232, correctLevel: QRCode.CorrectLevel.M });
 }
 
+// ---------- sound ----------
+const sndBtn = $('#soundBtn');
+const drawSnd = () => { sndBtn.innerHTML = ic(Snd.on ? 'sound' : 'mute') + `<span>${Snd.on ? 'Звук включён' : 'Включить звук'}</span>`; sndBtn.setAttribute('aria-label', Snd.on ? 'Выключить звук' : 'Включить звук'); };
+sndBtn.onclick = () => { Snd.on = !Snd.on; drawSnd(); };
+drawSnd();
+const PADS = [['gong', 'Гонг'], ['drum', 'Дробь'], ['box', 'Чёрный ящик'], ['pause', 'Музыкальная пауза'], ['win', 'Победа'], ['lose', 'Провал'], ['stop', 'Стоп']];
+$('#pads').innerHTML = PADS.map(([k, n]) => `<button class="btn sm ${k === 'stop' ? 'bad' : 'soft'}" data-sfx="${k}">${n}</button>`).join('');
+document.addEventListener('click', e => { const b = e.target.closest('[data-sfx]'); if (b) send('sfx', { name: b.dataset.sfx }); });
+function drawSlots() {
+  $('#slots').innerHTML = Object.entries(Snd.SLOTS).map(([k, n]) => `<div class="slot"><span class="grow">${n}</span>
+    ${Snd.has(k) ? `<button class="btn sm soft" data-unset="${k}">Вернуть обычный</button>` : `<label class="btn sm soft file">Свой файл<input type="file" accept="audio/*" data-set="${k}" aria-label="Свой файл: ${n}"></label>`}</div>`).join('');
+  document.querySelectorAll('[data-set]').forEach(i => i.onchange = async () => {
+    const f = i.files[0]; if (!f) return;
+    if (!f.type.startsWith('audio/')) return toast('Это не звуковой файл');
+    if (f.size > 20e6) return toast('Файл больше 20 МБ. Выбери покороче');
+    const kept = await Snd.setFile(i.dataset.set, f); drawSlots(); toast(kept ? 'Звук заменён' : 'Звук заменён до закрытия страницы');
+  });
+  document.querySelectorAll('[data-unset]').forEach(b => b.onclick = async () => { await Snd.setFile(b.dataset.unset, null); drawSlots(); });
+}
+$('#soundPanel').ontoggle = drawSlots;
+
 // ---------- live ----------
 function renderLive() {
   if (!S) return;
-  // side
-  let s = '';
-  if (S.pending.length) {
-    s += `<div class="panel" style="border-color:var(--sel)"><h3>Хотят войти · ${S.pending.length} <button class="btn sm ok" data-act="approveAll">Пустить всех</button></h3>` +
-      S.pending.map(p => `<div class="pl"><span class="grow"><b>${esc(p.name)}</b>${p.reclaim
-          ? `<br><span class="mute" style="font-size:13px">хочет вернуться с другого телефона · ${fmt(p.score)} очков</span>` : ''}</span>
-        <button class="btn sm ok" data-act="approve" data-pid="${p.id}">${p.reclaim ? 'Это он(а)' : 'Пустить'}</button>
-        <button class="icon-btn" title="Не пускать" data-act="reject" data-pid="${p.id}">✕</button></div>`).join('') + `</div>`;
-  }
-  s += `<div class="panel"><h3>Игроки · ${S.players.length}
-      <span class="row" style="gap:6px"><select id="step" style="width:auto;padding:4px 8px;font-size:12px">${[50, 100, 200, 500, 1000].map(v => `<option ${v === step ? 'selected' : ''}>${v}</option>`).join('')}</select>
-      <button class="btn sm ghost" data-act="resetScores" data-confirm="Обнулить все очки?">Сброс</button></span></h3>` +
-    (S.players.length ? S.players.map(p => `<div class="pl ${p.online ? '' : 'off'}">
-      <span class="grow">${esc(p.name)}</span>
-      <button class="icon-btn" data-act="score" data-pid="${p.id}" data-d="-1">−</button>
+  const typing = document.activeElement && document.activeElement.id === 'secs' ? $('#secs').value : null; // don't lose a half-typed number
+  $('#asks').hidden = !S.pending.length;
+  $('#asks').innerHTML = `<div class="ask"><h3>Хотят войти <button class="btn sm" data-act="approveAll">Пустить всех</button></h3>` +
+    S.pending.map(p => `<div class="pl"><span class="grow">${esc(p.name)}${p.reclaim ? `<br><span class="mute small">Возвращается с другого телефона, очков: ${fmt(p.score)}</span>` : ''}</span>
+      <button class="btn sm" data-act="approve" data-pid="${p.id}">${p.reclaim ? 'Вернуть' : 'Пустить'}</button>
+      <button class="icon-btn" aria-label="Не пускать" title="Не пускать" data-act="reject" data-pid="${p.id}">${ic('x')}</button></div>`).join('') + `</div>`;
+  const wheelOn = S.mode === 'wheel' && S.wheel;
+  let s = `<div><h3>Гости: ${S.players.length}</h3>` + (S.players.length ? S.players.map(p => `<div class="pl ${p.online ? '' : 'off'}">
+      <span class="grow">${esc(p.name)}</span>` + (wheelOn
+        ? `<button class="btn sm ${S.wheel.captain === p.id ? '' : 'soft'}" data-cap="${S.wheel.captain === p.id ? '' : p.id}">${S.wheel.captain === p.id ? 'Капитан' : 'Сделать капитаном'}</button>`
+        : `<button class="icon-btn" aria-label="Снять ${step}" title="Снять ${step}" data-act="score" data-pid="${p.id}" data-d="-1">${ic('minus')}</button>
       <span class="sc">${fmt(p.score)}</span>
-      <button class="icon-btn" data-act="score" data-pid="${p.id}" data-d="1">+</button>
-      ${S.mode === 'melody' ? `<button class="icon-btn" title="Дать выбор клетки" data-act="setChooser" data-pid="${p.id}">☝</button>` : ''}
-      <button class="icon-btn" title="Удалить" data-act="reject" data-pid="${p.id}" data-confirm="Удалить игрока ${esc(p.name)}?">✕</button></div>`).join('')
-      : '<p class="mute" style="margin:0">Пока никого. Покажи QR гостям.</p>') + `</div>`;
-  // My rooms: open another one or delete old ones.
-  const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'только что' : m < 60 ? m + ' мин назад' : m < 1440 ? Math.round(m / 60) + ' ч назад' : Math.round(m / 1440) + ' дн назад'; };
-  const modeName = { lobby: 'лобби', mill: 'миллионер', melody: 'угадай мелодию', final: 'итоги' };
-  s += `<div class="panel"><h3>Мои комнаты · ${S.myRooms.length}</h3>` + S.myRooms.map(r => `<div class="pl">
-      <b class="num" style="letter-spacing:.12em;${r.current ? 'color:var(--gold)' : ''}">${esc(r.code)}</b>
-      <span class="grow mute" style="font-size:13px">${r.current ? 'ты здесь · ' : ''}${r.players} игр. · ${modeName[r.mode] || ''} · ${ago(r.updated)}</span>
-      ${r.current ? '' : `<button class="btn sm ghost" data-openroom="${esc(r.code)}">Открыть</button>`}
-      <button class="icon-btn" title="Удалить комнату" data-delroom="${esc(r.code)}" data-cur="${r.current ? 1 : ''}" data-n="${r.players}">✕</button></div>`).join('') +
-    `<p class="mute" style="margin:10px 0 0;font-size:13px">Комнаты без дела 3 дня удаляются сами. Игры при этом остаются.</p></div>`;
+      <button class="icon-btn" aria-label="Добавить ${step}" title="Добавить ${step}" data-act="score" data-pid="${p.id}" data-d="1">${ic('plus')}</button>
+      ${S.mode === 'melody' ? `<button class="icon-btn" aria-label="Дать выбрать клетку" title="Дать выбрать клетку" data-act="setChooser" data-pid="${p.id}">${ic('turn')}</button>` : ''}`) +
+      `<button class="icon-btn" aria-label="Удалить гостя" title="Удалить гостя" data-act="reject" data-pid="${p.id}" data-confirm="Удалить гостя ${esc(p.name)}?">${ic('x')}</button></div>`).join('')
+      + (wheelOn ? '' : `<div class="row" style="margin-top:10px"><label class="small mute" for="step">Шаг очков</label><select id="step">${[50, 100, 200, 500, 1000].map(v => `<option ${v === step ? 'selected' : ''}>${v}</option>`).join('')}</select><span class="grow"></span>
+        <button class="btn sm soft" data-act="resetScores" data-confirm="Обнулить очки у всех гостей?">Обнулить</button></div>`)
+    : '<p class="mute">Пока никого. Покажи гостям QR-код.</p>') + `</div>`;
+  const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'только что' : m < 60 ? m + ' мин назад' : m < 1440 ? Math.round(m / 60) + ' ч назад' : Math.round(m / 1440) + ' дн. назад'; };
+  const modeName = { lobby: 'ждут игру', mill: 'миллионер', melody: 'мелодия', wheel: 'волчок', final: 'итоги' };
+  s += `<div><h3>Мои комнаты</h3>` + S.myRooms.map(r => `<div class="pl"><span class="num">${esc(r.code)}</span>
+      <span class="grow mute small">${r.current ? 'Ты здесь' : ago(r.updated)}, ${plural(r.players, 'гость', 'гостя', 'гостей')}, ${modeName[r.mode] || ''}</span>
+      ${r.current ? '' : `<button class="btn sm soft" data-openroom="${esc(r.code)}">Открыть</button>`}
+      <button class="icon-btn" aria-label="Удалить комнату" title="Удалить комнату" data-delroom="${esc(r.code)}" data-cur="${r.current ? 1 : ''}" data-n="${r.players}">${ic('x')}</button></div>`).join('') +
+    `<p class="mute small" style="margin-top:8px">Комната удалится сама через 3 дня без игры. Вопросы останутся.</p></div>`;
   $('#side').innerHTML = s;
   document.querySelectorAll('[data-openroom]').forEach(b => b.onclick = () => send('openRoom', { code: b.dataset.openroom }));
   document.querySelectorAll('[data-delroom]').forEach(b => b.onclick = () => {
     const d = b.dataset;
-    const msg = `Удалить комнату ${d.delroom}?` + (+d.n ? ` В ней ${d.n} игр. — их выкинет на главную.` : '') + (d.cur ? ' Ты сейчас в ней: перейдёшь в другую.' : '') + ' Это нельзя отменить.';
-    if (confirm(msg)) send('deleteRoom', { code: d.delroom });
+    if (confirm(`Удалить комнату ${d.delroom}?` + (+d.n ? ` Гости из неё выйдут на главную: ${d.n}.` : '') + (d.cur ? ' Ты сейчас в ней и перейдёшь в другую.' : '') + ' Отменить нельзя.')) send('deleteRoom', { code: d.delroom });
   });
-  $('#step').onchange = e => step = +e.target.value;
-  // room open / closed
-  $('#invitePanel').hidden = !S.open;
-  $('#closedNote').hidden = S.open;
-  const ob = $('#openBtn');
-  ob.textContent = S.open ? 'Открыт · закрыть' : 'Закрыт · открыть';
-  ob.className = 'btn sm ' + (S.open ? 'ok' : 'ghost');
-  ob.onclick = () => send('setOpen', { open: !S.open });
+  document.querySelectorAll('[data-cap]').forEach(b => b.onclick = () => send('wheelCaptain', { pid: b.dataset.cap || null }));
+  if ($('#step')) $('#step').onchange = e => { step = +e.target.value; renderLive(); };
+  $('#invitePanel').hidden = !S.open; $('#closedNote').hidden = S.open;
+  const ob = $('#openBtn'); ob.textContent = S.open ? 'Закрыть вход' : 'Открыть вход'; ob.onclick = () => send('setOpen', { open: !S.open });
 
-  // stage
   let h = '';
   if (S.mode === 'lobby') h = lobby();
-  else if (S.mode === 'final') h = `<div class="stage-head"><h2>Итоги</h2><span class="grow"></span><button class="btn ghost" data-act="lobby">В лобби</button></div><div style="max-width:620px">${podiumHtml(S.players)}</div>`;
+  else if (S.mode === 'final') h = `<div class="stage-head"><h2>Итоги</h2><button class="btn" data-act="lobby">К выбору игры</button></div><div style="max-width:620px">${podiumHtml(S.players)}</div>`;
   else if (S.mode === 'mill' && S.mill) h = millStage(S.mill);
   else if (S.mode === 'melody' && S.melody) h = melodyStage(S.melody);
-  $('#stage').innerHTML = h;
+  else if (wheelOn) h = wheelStage(S.wheel);
+  paintBody(); $('#stage').innerHTML = h;
+  if (typing !== null && $('#secs')) { $('#secs').value = typing; $('#secs').focus(); }
   bind(document.getElementById('live'));
 }
+function paintBody() { document.body.className = tab === 'live' && S ? gameClass(S.mode) : ''; }
 
 function bind(root) {
   root.querySelectorAll('[data-act]').forEach(b => b.onclick = () => {
@@ -267,110 +303,97 @@ function bind(root) {
   });
   root.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { const [c, r] = b.dataset.pick.split(','); send('pick', { c: +c, r: +r }); });
   root.querySelectorAll('[data-life]').forEach(b => b.onclick = () => {
-    if (b.dataset.life === 'hint') { const t = prompt('Подсказка ведущего — её увидят все:'); if (t && t.trim()) send('hint', { text: t }); }
-    else { const w = prompt('Звонок другу: кому звоним? (можно оставить пустым)', ''); if (w !== null) send('call', { who: w }); }
+    if (b.dataset.life === 'hint') { const t = prompt('Подсказка. Её увидят все:'); if (t && t.trim()) send('hint', { text: t }); }
+    else { const w = prompt('Кому звоним? Можно оставить пустым', ''); if (w !== null) send('call', { who: w }); }
   });
+  root.querySelectorAll('[data-secs]').forEach(b => b.onclick = () => send('wheelSeconds', { seconds: +b.dataset.secs }));
+  root.querySelectorAll('[data-add]').forEach(b => b.onclick = () => send('wheelAdd', { seconds: +b.dataset.add }));
+  const si = $('#secs'); if (si) si.onchange = () => { const v = +si.value; si.blur(); if (v) send('wheelSeconds', { seconds: v }); };
   root.querySelectorAll('[data-hint]').forEach(b => b.onclick = () => { showHint = !showHint; renderLive(); });
 }
 
+const gameRow = (g, kind, buttons) => `<div class="game"><div class="grow"><b>${esc(g.title)}</b><span class="mute small">${KINDS[kind].size(g)}</span></div>${buttons}</div>`;
 function lobby() {
-  const card = (g, kind) => `<div class="gamecard"><div class="grow"><div style="font-weight:800">${esc(g.title)}</div>
-    <div class="mute" style="font-size:13px">${kind === 'millionaire' ? g.questions.length + ' вопросов' : g.categories.length + ' категорий'}</div></div>
-    <button class="icon-btn" title="Изменить" data-goedit="${kind}|${g.id}">✎</button>
-    <button class="btn sm" data-act="${kind === 'millionaire' ? 'startMill' : 'startMelody'}" data-id="${g.id}">Начать</button></div>`;
-  const col = (kind, name) => `<div class="panel col"><div class="row"><h3 class="grow" style="font-size:15px">${name}</h3>
-      <button class="btn sm ghost" data-gonew="${kind}">+ Вариант</button></div>
-      ${S.games[kind].map(g => card(g, kind)).join('') || '<p class="mute" style="margin:0">Пока нет ни одного варианта</p>'}</div>`;
-  return `<div class="stage-head"><h2>Лобби</h2><span class="mute">Гости заходят по QR, ты их пускаешь. Потом выбери игру.</span></div>
-  <div class="lobby-grid">${col('millionaire', 'Кто хочет стать миллионером')}${col('melody', 'Угадай мелодию')}</div>
-  <div style="margin-top:24px;max-width:620px"><h3 class="mute" style="font-size:14px;margin-bottom:10px">Таблица</h3>${leaderboard(S.players)}</div>`;
+  return `<div class="stage-head"><h2>Во что играем?</h2></div><div class="shelf">` + Object.entries(KINDS).map(([kind, k]) => `<div class="box ${k.cls}">
+    <div class="row wrap"><h2 class="grow">${k.name}</h2><button class="btn sm ghost" data-gonew="${kind}">Новый вариант</button></div>
+    <div class="games">${S.games[kind].map(g => gameRow(g, kind, `<button class="icon-btn" aria-label="Изменить" title="Изменить" data-goedit="${kind}|${esc(g.id)}">${ic('edit')}</button>
+      <button class="btn sm" data-act="${k.start}" data-id="${esc(g.id)}">Начать</button>`)).join('') || '<p class="mute">Вариантов пока нет</p>'}</div></div>`).join('') + `</div>`;
 }
+const quit = '<button class="btn sm ghost" data-act="lobby" data-confirm="Прервать игру и вернуться к выбору?">Закончить игру</button>';
 
 function millStage(m) {
-  let h = `<div class="stage-head"><span class="tag">${esc(m.title)}</span><h2>Вопрос ${m.idx + 1} / ${m.total}</h2><span class="num gold" style="font-size:20px">${fmt(m.value)}</span>
-    <span class="grow"></span><button class="btn sm ghost" data-hint>${showHint ? 'Скрыть ответ' : 'Подсмотреть ответ'}</button></div>
-  <div class="mill"><div>
-    <div class="qbar"><div>${esc(m.q)}</div></div>
-    <div class="opts2">`;
+  let h = `<div class="stage-head"><h2>Вопрос ${m.idx + 1} из ${m.total}, ${fmt(m.value)}</h2>
+    <button class="btn sm ghost" data-hint>${showHint ? 'Скрыть ответ' : 'Подсмотреть ответ'}</button>${quit}</div>
+  <div class="cols"><div><p class="q">${esc(m.q)}</p><div class="opts">`;
   m.a.forEach((t, i) => {
-    let c = m.hidden.includes(i) ? 'gone' : '';
-    if (m.phase !== 'question' && i === m.correct) c = 'right';
-    const cnt = m.counts ? `<span class="cnt">${m.counts[i]}</span>` : '';
-    h += `<div class="opt ${c}"><span><b>${L[i]}:</b> ${esc(t)}${cnt}</span></div>`;
+    const c = m.phase !== 'question' && i === m.correct ? 'right' : m.hidden.includes(i) ? 'gone' : '';
+    h += `<div class="opt ${c}"><b>${L[i]}</b><span class="grow">${esc(t)}</span>${m.counts ? `<span class="cnt">${m.counts[i]}</span>` : ''}</div>`;
   });
   h += `</div>` + lifelinesHtml(m, S.at);
-  if (showHint) h += `<p class="hint" style="margin-top:12px">Правильный: <b>${L[m.correct]}</b>${m.answers.length ? ' · ' + m.answers.map(a => esc(a.name) + ' → ' + L[a.a]).join(', ') : ''}</p>`;
-  h += `<div class="controls">`;
-  if (m.phase === 'question') {
-    h += `<span class="tag" style="font-size:15px">Ответили ${m.answered} из ${m.players}</span>
-      <button class="btn ghost" data-act="fifty" ${m.used.fifty ? 'disabled' : ''}>50 : 50</button>
-      <button class="btn ghost" data-life="hint" ${m.used.hint ? 'disabled' : ''}>Подсказка ведущего</button>
-      <button class="btn ghost" data-life="call" ${m.used.call ? 'disabled' : ''}>Звонок другу</button>
-      <button class="btn" data-act="millReveal">Показать ответ</button>`;
-  } else {
-    h += `<button class="btn" data-act="millNext">${m.idx + 1 < m.total ? 'Следующий вопрос →' : 'К итогам'}</button>`;
-  }
-  h += `<span class="grow"></span><button class="btn sm ghost" data-act="lobby" data-confirm="Прервать игру и вернуться в лобби?">В лобби</button></div></div>
-    <div class="ladder">${m.ladder.map((v, i) => `<div class="${i < m.idx ? 'past' : i === m.idx ? 'now' : ''}"><span>${i + 1}</span><span>${fmt(v)}</span></div>`).join('')}</div></div>`;
+  if (showHint) h += `<p class="peek">Правильный ответ: ${L[m.correct]}${m.answers.length ? '. Ответили: ' + m.answers.map(a => esc(a.name) + ' ' + L[a.a]).join(', ') : ''}</p>`;
+  if (m.phase === 'question') h += `<div class="controls"><button class="btn" data-act="millReveal">Показать ответ</button><b>Ответили ${m.answered} из ${m.players}</b></div>
+    <div class="controls"><button class="btn sm ghost" data-act="fifty" ${m.used.fifty ? 'disabled' : ''}>50 на 50</button>
+      <button class="btn sm ghost" data-life="hint" ${m.used.hint ? 'disabled' : ''}>Подсказка ведущего</button>
+      <button class="btn sm ghost" data-life="call" ${m.used.call ? 'disabled' : ''}>Звонок другу</button></div>`;
+  else h += `<div class="controls"><button class="btn" data-act="millNext">${m.idx + 1 < m.total ? 'Следующий вопрос' : 'К итогам'}</button></div>`;
+  return h + `</div><div class="ladder">${m.ladder.map((v, i) => `<div class="${i < m.idx ? 'past' : i === m.idx ? 'now' : ''}"><span>${i + 1}</span><span>${fmt(v)}</span></div>`).join('')}</div></div>`;
+}
+
+let lastBuzzKey = '';
+function melodyStage(m) {
+  let h = `<div class="stage-head"><h2>${esc(m.title)}</h2>
+    <button class="btn sm ghost" data-hint>${showHint ? 'Скрыть ответы' : 'Показать ответы'}</button><button class="btn sm ghost" data-act="final">К итогам</button>${quit}</div>`;
+  const other = `<button class="btn sm ghost" data-act="closeCell" title="Клетка сгорает">Никто не угадал</button><button class="btn sm ghost" data-act="cancelCell" title="Клетка вернётся на поле">Отменить</button>`;
+  if (m.cur && m.phase === 'buzzed') {
+    // Big, unmissable: who pressed first. Sound and vibration once per press.
+    const key = m.cur.c + '-' + m.cur.r + '-' + m.buzzName + '-' + m.lockedNames.length;
+    if (key !== lastBuzzKey) { lastBuzzKey = key; Snd.play('buzz'); try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch {} }
+    h += `<div class="buzzed now"><div class="mute">Отвечает</div><div class="name">${esc(m.buzzName)}</div>
+      <div class="controls"><button class="btn ok" data-act="judge" data-ok="1">Верно +${m.cur.points}</button><button class="btn bad" data-act="judge" data-ok="0">Неверно −${m.cur.points}</button>${other}</div>
+      ${showHint ? `<p class="peek">Ответ: ${esc(m.answer)}</p>` : ''}</div>`;
+  } else if (m.cur) {
+    lastBuzzKey = '';
+    h += `<div class="now"><h2>Включай музыку</h2><p>${esc(m.cur.cat)}, ${m.cur.points}. Ждём, кто нажмёт первым.${m.lockedNames.length ? ' Уже ошиблись: ' + m.lockedNames.map(esc).join(', ') : ''}</p>
+      ${showHint ? `<p class="peek">Ответ: ${esc(m.answer)}</p>` : ''}<div class="controls">${other}</div></div>`;
+  } else h += `<div class="now"><p>${m.chooserName ? 'Выбирает ' + esc(m.chooserName) + '. Можешь нажать клетку сам.' : 'Нажми клетку, чтобы начать раунд.'}${m.last ? ` Прошлая песня: ${esc(m.last.answer)}${m.last.winner ? ', угадал ' + esc(m.last.winner) : ''}.` : ''}</p></div>`;
+  h += boardHtml(m, true);
+  if (showHint) h += `<div class="peek">${m.categories.map((c, ci) => `<p><b>${esc(c.name)}.</b> ${m.allCells[ci].map((a, ri) => c.cells[ri].points + ': ' + esc(a)).join('; ')}</p>`).join('')}</div>`;
   return h;
 }
 
-let lastBuzzKey = '', audioCtx = null;
-function buzzAlert() {
-  try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch {}
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
-    o.type = 'square'; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(1175, t + .12);
-    g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .35);
-    o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + .36);
-  } catch {}
-}
-function melodyStage(m) {
-  let h = `<div class="stage-head"><span class="tag">${esc(m.title)}</span><h2>Угадай мелодию</h2><span class="grow"></span>
-    <button class="btn sm ghost" data-hint>${showHint ? 'Скрыть ответы' : 'Показать ответы'}</button>
-    <button class="btn sm ghost" data-act="final">К итогам</button>
-    <button class="btn sm ghost" data-act="lobby" data-confirm="Прервать игру и вернуться в лобби?">В лобби</button></div>`;
-  if (m.cur && m.phase === 'buzzed') {
-    // Big, unmissable: who pressed first. Beep + vibration once per press.
-    const key = m.cur.c + '-' + m.cur.r + '-' + m.buzzName + '-' + m.lockedNames.length;
-    if (key !== lastBuzzKey) { lastBuzzKey = key; buzzAlert(); }
-    h += `<div class="buzzed pop"><div class="k">${esc(m.cur.cat)} · ${m.cur.points} · нажал(а) первым(ой)</div>
-      <div class="name">${esc(m.buzzName)}</div>
-      <div class="row wrap" style="margin-top:14px">
-        <button class="btn ok" data-act="judge" data-ok="1">Верно +${m.cur.points}</button>
-        <button class="btn bad" data-act="judge" data-ok="0">Неверно −${m.cur.points}</button>
-        <span class="grow"></span>
-        <button class="btn sm ghost" data-act="closeCell" title="Клетка сгорает">Никто не угадал</button>
-        <button class="btn sm ghost" data-act="cancelCell" title="Вернуть клетку на поле">Отменить</button></div>
-      ${showHint ? `<div class="hint" style="margin-top:10px">Ответ: <b>${esc(m.answer)}</b></div>` : ''}</div>`;
-  } else if (m.cur) {
-    lastBuzzKey = '';
-    h += `<div class="now-cell pop"><div><div class="mute" style="font-size:13px">${esc(m.cur.cat)} · ${m.cur.points}</div>`;
-    if (m.phase === 'open') h += `<div class="who">Включай музыку — ждём кнопку</div>${m.lockedNames.length ? `<div class="mute" style="font-size:13px">Уже ошиблись: ${m.lockedNames.map(esc).join(', ')}</div>` : ''}`;
-    else h += `<div class="who">Отвечает <span class="gold">${esc(m.buzzName)}</span></div>`;
-    h += `<div class="hint" style="margin-top:4px">${showHint ? 'Ответ: <b>' + esc(m.answer) + '</b>' : ''}</div></div><span class="grow"></span><div class="row wrap">`;
-    if (m.phase === 'buzzed') h += `<button class="btn ok" data-act="judge" data-ok="1">Верно +${m.cur.points}</button><button class="btn bad" data-act="judge" data-ok="0">Неверно −${m.cur.points}</button>`;
-    h += `<button class="btn sm ghost" data-act="closeCell" title="Клетка сгорает">Никто не угадал</button>
-      <button class="btn sm ghost" data-act="cancelCell" title="Вернуть клетку на поле">Отменить</button></div></div>`;
-  } else {
-    h += `<p class="mute" style="margin:0 0 14px">${m.chooserName ? 'Выбирает <b class="gold">' + esc(m.chooserName) + '</b> с телефона — или нажми клетку сам.' : 'Нажми клетку, чтобы начать раунд.'}
-      ${m.last ? ` · Последняя: <b>${esc(m.last.answer)}</b>${m.last.winner ? ' — ' + esc(m.last.winner) : ''}` : ''}</p>`;
-  }
-  h += boardHtml(m, true);
-  if (showHint) h += `<div class="hint" style="margin-top:14px">${m.categories.map((c, ci) => `<div><b style="color:var(--ink)">${esc(c.name)}:</b> ${m.allCells[ci].map((a, ri) => c.cells[ri].points + ' — ' + esc(a)).join(' · ')}</div>`).join('')}</div>`;
-  return h;
+// The host's desk: one main button per phase; the answer is always in front of the host, never on other screens.
+function wheelStage(w) {
+  const head = { ready: 'Крути волчок', spin: 'Крутится…', envelope: w.box ? 'Чёрный ящик' : 'Конверт ' + (w.idx + 1), question: 'Прочитай вопрос вслух', think: 'Команда думает', answer: w.captainName ? 'Отвечает ' + esc(w.captainName) : 'Слушаем ответ команды',
+    result: w.lastOk ? 'Очко команде' : 'Очко вопросам', over: w.experts > w.viewers ? 'Команда победила' : w.experts < w.viewers ? 'Победили вопросы' : 'Ничья' }[w.phase];
+  let h = `<div class="stage-head"><h2 style="font-size:46px">${head}</h2>${quit}</div><div class="desk"><div>`;
+  if (w.q && !['ready', 'spin', 'over'].includes(w.phase)) h += `<div class="plate"><p class="q">${esc(w.q)}</p><p class="answer"><span class="mute small">${w.phase === 'result' ? 'Ответ видят все' : 'Ответ видишь только ты'}</span><b>${esc(w.answer) || 'не записан'}</b></p>${w.from ? `<p class="mute" style="margin:12px 0 0">Прислал: ${esc(w.from)}</p>` : ''}</div>`;
+  if (w.phase === 'think') h += `<div style="margin-top:26px">${clockHtml(w, S.at)}</div>`;
+  h += `<div class="controls">`;
+  if (w.phase === 'ready') h += `<button class="btn big" data-act="wheelSpin">Крутить</button>`;
+  if (w.phase === 'envelope') h += `<button class="btn big" data-act="wheelRead">Открыть вопрос</button>`;
+  if (w.phase === 'question') h += `<button class="btn big" data-act="wheelStart">Гонг! Время пошло</button>`;
+  if (w.phase === 'think') h += `<button class="btn big" data-act="wheelStop">Есть ответ</button><button class="btn sm ghost" data-add="10">+10 секунд</button><button class="btn sm ghost" data-add="30">+30 секунд</button>`;
+  if (w.phase === 'answer') h += `<button class="btn big ok" data-act="wheelJudge" data-ok="1">Верно</button><button class="btn big bad" data-act="wheelJudge" data-ok="0">Неверно</button>${w.extra > 0 ? `<button class="btn ghost" data-act="wheelExtra">Взять ещё минуту (в запасе ${w.extra})</button>` : ''}`;
+  if (w.phase === 'result') h += `<button class="btn big" data-act="wheelNext">Дальше</button>`;
+  if (w.phase === 'over') h += `<button class="btn big" data-act="lobby">К выбору игры</button>`;
+  h += `</div>`;
+  if (w.phase === 'question') h += `<div class="secs"><span>Секунд на ответ</span>${[20, 30, 60, 90, 120].map(v => `<button class="btn sm ghost ${v === w.seconds ? 'on' : ''}" data-secs="${v}">${v}</button>`).join('')}<input id="secs" type="number" min="5" max="600" value="${w.seconds}" aria-label="Своё число секунд"></div>`;
+  if (w.phase === 'think') h += `<p class="mute">Верный ответ до конца времени даёт команде запасную минуту.</p>`;
+  if (w.phase === 'envelope' && w.landed !== w.idx) h += `<p>Сектор ${w.landed + 1} уже сыграл, берём следующий по часовой.</p>`;
+  if (w.phase === 'ready' && !w.captainName) h += `<p class="mute">Капитана можно назначить в списке гостей.</p>`;
+  h += `<div class="pads">${PADS.filter(([k]) => !['win', 'lose'].includes(k)).map(([k, n]) => `<button class="btn sm ghost" data-sfx="${k}">${n}</button>`).join('')}</div>`;
+  return h + `</div><div class="col" style="gap:26px">${versusHtml(w)}${wheelSvg(w, S.at)}</div></div>`;
 }
 
 // ---------- editor ----------
 function newDraft(kind) {
-  draft = { kind, g: kind === 'millionaire'
-    ? { title: 'Миллионер — вариант ' + (S.games.millionaire.length + 1), questions: [blankQ(0)] }
-    : { title: 'Угадай мелодию — вариант ' + (S.games.melody.length + 1), categories: [blankCat('Категория 1'), blankCat('Категория 2'), blankCat('Категория 3')] } };
+  const n = ' ' + (S.games[kind].length + 1);
+  draft = { kind, g: kind === 'millionaire' ? { title: 'Миллионер' + n, questions: [blankQ(0)] }
+    : kind === 'wheel' ? { title: 'Волчок' + n, seconds: 60, goal: 6, questions: [blankW()] }
+    : { title: 'Мелодия' + n, categories: [blankCat('Категория 1'), blankCat('Категория 2'), blankCat('Категория 3')] } };
   setTab('editor');
 }
-// Lobby shortcuts: "+ Вариант" and the pencil on a game card jump straight into the editor.
+// Lobby shortcuts: "Новый вариант" and the pencil on a game jump straight into the editor.
 document.addEventListener('click', e => {
   const n = e.target.closest('[data-gonew]'); if (n) return newDraft(n.dataset.gonew);
   const ed = e.target.closest('[data-goedit]');
@@ -378,83 +401,86 @@ document.addEventListener('click', e => {
 });
 function renderEditorList() {
   if (!S) return;
-  const row = (g, kind) => `<div class="gamecard"><div class="grow"><div style="font-weight:800">${esc(g.title)}</div>
-    <div class="mute" style="font-size:13px">${kind === 'millionaire' ? g.questions.length + ' вопросов' : g.categories.length + ' категорий'}</div></div>
-    <button class="btn sm ghost" data-edit="${kind}|${g.id}">Изменить</button>
-    <button class="btn sm ghost" data-copy="${kind}|${g.id}">Копия</button>
-    <button class="icon-btn" data-del="${kind}|${g.id}" title="Удалить">✕</button></div>`;
   const el = $('#editor');
-  el.innerHTML = `<div class="col" style="gap:22px">
-    <div class="col"><div class="row"><h2 class="grow" style="font-size:18px">Кто хочет стать миллионером</h2><button class="btn sm" data-new="millionaire">+ Новая игра</button></div>
-      ${S.games.millionaire.map(g => row(g, 'millionaire')).join('') || '<p class="mute">Пусто</p>'}</div>
-    <div class="col"><div class="row"><h2 class="grow" style="font-size:18px">Угадай мелодию</h2><button class="btn sm" data-new="melody">+ Новая игра</button></div>
-      ${S.games.melody.map(g => row(g, 'melody')).join('') || '<p class="mute">Пусто</p>'}</div></div>`;
+  el.innerHTML = `<div class="edlist">` + Object.entries(KINDS).map(([kind, k]) => `<div class="box ${k.cls}"><div class="row wrap"><h2 class="grow">${k.name}</h2><button class="btn sm ghost" data-new="${kind}">Новый вариант</button></div>
+    <div class="games">${S.games[kind].map(g => gameRow(g, kind, `<button class="btn sm" data-edit="${kind}|${esc(g.id)}">Изменить</button><button class="btn sm ghost" data-copy="${kind}|${esc(g.id)}">Копия</button>
+      <button class="icon-btn" data-del="${kind}|${esc(g.id)}" aria-label="Удалить" title="Удалить">${ic('x')}</button>`)).join('') || '<p class="mute">Вариантов пока нет</p>'}</div></div>`).join('') + `</div>`;
   const get = v => { const [k, id] = v.split('|'); return [k, S.games[k].find(g => g.id === id)]; };
   el.querySelectorAll('[data-new]').forEach(b => b.onclick = () => newDraft(b.dataset.new));
-  el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const [k, g] = get(b.dataset.edit); draft = { kind: k, g: structuredClone(g) }; renderDraft(); });
+  el.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const [k, g] = get(b.dataset.edit); draft = { kind: k, g: structuredClone(g) }; renderDraft(); scrollTo(0, 0); });
   el.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { const [k, g] = get(b.dataset.copy); const c = structuredClone(g); delete c.id; c.title += ' (копия)'; send('saveGame', { kind: k, game: c }); });
   el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const [k, g] = get(b.dataset.del); if (confirm('Удалить «' + g.title + '»?')) send('deleteGame', { kind: k, id: g.id }); });
 }
+const MAX_WHEEL = 13;
+const blankW = () => ({ q: '', answer: '', from: '', box: false, seconds: 0 });
 const blankQ = i => ({ q: '', a: ['', '', '', ''], correct: 0, value: LADDER[i] ?? LADDER[LADDER.length - 1] });
 const blankCat = name => ({ name, cells: [100, 200, 300, 400, 500].map(points => ({ points, answer: '' })) });
 
+// Per kind: where the items live, how one looks, how pasted text is read.
+const ED = {
+  millionaire: { list: 'questions', add: 'Добавить вопрос', blank: i => blankQ(i), parse: t => parseMill(t), rows: 8,
+    help: 'Вопросы разделяй пустой строкой. Сначала вопрос, под ним четыре ответа, перед правильным поставь <code>*</code>. Суммы расставятся сами.', ph: 'Какого цвета небо?\n*Голубое\nЗелёное\nКрасное\nЖёлтое',
+    item: (q, i) => `<input data-f="questions.${i}.q" placeholder="Вопрос" aria-label="Вопрос ${i + 1}" value="${esc(q.q)}">
+      <div class="ans">${q.a.map((a, j) => `<label><input type="radio" name="c${i}" data-c="${i}" value="${j}" ${q.correct === j ? 'checked' : ''} aria-label="Правильный ${L[j]}"><b>${L[j]}</b><input data-f="questions.${i}.a.${j}" value="${esc(a)}" placeholder="Ответ" aria-label="Ответ ${L[j]}"></label>`).join('')}</div>
+      <label class="check"><span>Сколько стоит</span><input type="number" style="width:140px" data-f="questions.${i}.value" value="${q.value}"></label>` },
+  melody: { list: 'categories', add: 'Добавить категорию', blank: i => blankCat('Категория ' + (i + 1)), parse: t => parseMel(t), rows: 5,
+    help: 'Одна строка на категорию: <code>Название: песня; песня; песня</code>. Очки пойдут по порядку: 100, 200, 300.', ph: 'Хиты 2000-х: Песня, Артист; Песня, Артист',
+    item: (c, i) => `<input data-f="categories.${i}.name" value="${esc(c.name)}" placeholder="Название категории" aria-label="Название категории">
+      <div class="ecells">${c.cells.map((x, j) => `<input type="number" data-f="categories.${i}.cells.${j}.points" value="${x.points}" aria-label="Очки"><input data-f="categories.${i}.cells.${j}.answer" value="${esc(x.answer)}" placeholder="Песня и исполнитель" aria-label="Песня">`).join('')}</div>` },
+  wheel: { list: 'questions', add: 'Добавить вопрос', blank: () => blankW(), parse: t => parseWheel(t), rows: 8, max: MAX_WHEEL,
+    help: 'Вопросы разделяй пустой строкой. Сначала вопрос, под ним ответ, третьей строкой можно указать, кто прислал. Перед вопросом с чёрным ящиком поставь <code>#</code>.', ph: 'Что лежит в ящике?\nСпичка\nСемья Ивановых',
+    item: (q, i) => `<textarea data-f="questions.${i}.q" rows="3" maxlength="600" placeholder="Вопрос" aria-label="Вопрос ${i + 1}">${esc(q.q)}</textarea>
+      <textarea data-f="questions.${i}.answer" rows="2" maxlength="400" placeholder="Ответ" aria-label="Ответ">${esc(q.answer)}</textarea>
+      <div class="two"><input data-f="questions.${i}.from" maxlength="80" value="${esc(q.from)}" placeholder="Кто прислал (необязательно)" aria-label="Кто прислал">
+      <input type="number" min="0" max="600" data-f="questions.${i}.seconds" value="${q.seconds || ''}" placeholder="Секунд, если не как у всех" aria-label="Секунд на этот вопрос"></div>
+      <label class="check"><input type="checkbox" data-f="questions.${i}.box" ${q.box ? 'checked' : ''}>Чёрный ящик: предмет лежит в коробке</label>` },
+};
 function renderDraft() {
-  const { kind, g } = draft, el = $('#editor');
-  let h = `<div class="row" style="margin-bottom:16px"><button class="btn sm ghost" id="back">← Назад</button><span class="grow"></span><button class="btn" id="save">Сохранить</button></div>
-    <div class="col"><label class="lbl">Название</label><input data-f="title" value="${esc(g.title)}"></div>`;
-  if (kind === 'millionaire') {
-    h += `<details class="panel" style="margin:16px 0"><summary>Быстрый ввод текстом</summary>
-      <p class="mute" style="font-size:14px">Блоки через пустую строку. Первая строка — вопрос, дальше 4 ответа, правильный отметь <code>*</code> в начале. Деньги расставятся по лесенке.</p>
-      <textarea id="bulk" rows="8" placeholder="Какого цвета небо?\n*Голубое\nЗелёное\nКрасное\nЖёлтое\n\nСледующий вопрос?\n..."></textarea>
-      <div class="row" style="margin-top:8px"><button class="btn sm" id="bulkAdd">Добавить к вопросам</button><button class="btn sm ghost" id="bulkRep">Заменить все</button></div></details>
-      <div class="col">` + g.questions.map((q, i) => `<div class="eq">
-        <div class="row"><span class="tag">${i + 1}</span><span class="grow"></span>
-          <label class="lbl">Цена</label><input type="number" style="width:120px" data-f="questions.${i}.value" value="${q.value}">
-          <button class="icon-btn" data-up="${i}" title="Выше">↑</button><button class="icon-btn" data-rm="${i}" title="Удалить">✕</button></div>
-        <input data-f="questions.${i}.q" placeholder="Вопрос" value="${esc(q.q)}">
-        <div class="ans">${q.a.map((a, j) => `<label><input type="radio" name="c${i}" data-c="${i}" value="${j}" ${q.correct === j ? 'checked' : ''}><b class="gold num">${L[j]}</b><input data-f="questions.${i}.a.${j}" value="${esc(a)}" placeholder="Ответ ${L[j]}"></label>`).join('')}</div>
-        <span class="hint">Отметь кружком правильный ответ</span></div>`).join('') + `</div>
-      <button class="btn ghost" id="addQ" style="margin-top:14px">+ Вопрос</button>`;
-  } else {
-    h += `<details class="panel" style="margin:16px 0"><summary>Быстрый ввод текстом</summary>
-      <p class="mute" style="font-size:14px">Одна строка — одна категория: <code>Название: песня1; песня2; песня3; песня4; песня5</code>. Очки 100, 200, 300…</p>
-      <textarea id="bulk" rows="5" placeholder="Хиты 2000-х: Песня — Артист; Песня — Артист; ..."></textarea>
-      <div class="row" style="margin-top:8px"><button class="btn sm" id="bulkAdd">Добавить категории</button><button class="btn sm ghost" id="bulkRep">Заменить все</button></div></details>
-      <p class="mute" style="font-size:14px">В ответе пиши название песни — его видишь только ты и все после раунда. Саму музыку включаешь сам.</p>
-      <div class="col">` + g.categories.map((c, i) => `<div class="eq">
-        <div class="row"><input data-f="categories.${i}.name" value="${esc(c.name)}" placeholder="Категория" style="font-weight:700">
-          <button class="icon-btn" data-up="${i}" title="Выше">↑</button><button class="icon-btn" data-rm="${i}" title="Удалить">✕</button></div>
-        <div class="ecells">${c.cells.map((x, j) => `<input type="number" data-f="categories.${i}.cells.${j}.points" value="${x.points}"><input data-f="categories.${i}.cells.${j}.answer" value="${esc(x.answer)}" placeholder="Песня — исполнитель">`).join('')}</div></div>`).join('') + `</div>
-      <button class="btn ghost" id="addQ" style="margin-top:14px">+ Категория</button>`;
-  }
-  el.innerHTML = h;
-  const list = kind === 'millionaire' ? g.questions : g.categories;
+  const { kind, g } = draft, el = $('#editor'), E = ED[kind], list = g[E.list], many = kind === 'melody' ? 'категории' : 'вопросы';
+  el.innerHTML = `<div class="edbar"><button class="btn sm soft" id="back">Назад</button><button class="btn sm" id="save">Сохранить</button></div>
+    <label class="lbl">Название<input data-f="title" maxlength="80" value="${esc(g.title)}"></label>` +
+    (kind === 'wheel' ? `<div class="two" style="margin-top:14px"><label class="lbl">Секунд на обсуждение<input type="number" min="5" max="600" data-f="seconds" value="${g.seconds}"></label><label class="lbl">Играем до скольких очков<input type="number" min="1" max="12" data-f="goal" value="${g.goal}"></label></div>
+      <p class="mute">До ${MAX_WHEEL} вопросов. Чтобы игра точно закончилась победой, возьми хотя бы <b id="need"></b>.</p>` : '') +
+    (kind === 'melody' ? '<p class="mute">Песню пишешь ты, гости увидят её после раунда. Музыку включаешь сам.</p>' : '') +
+    `<details><summary>Вставить списком</summary><p>${E.help}</p><textarea id="bulk" rows="${E.rows}" placeholder="${esc(E.ph)}" aria-label="Текст списком"></textarea>
+      <div class="row wrap" style="margin-top:10px"><button class="btn sm" id="bulkAdd">Добавить</button><button class="btn sm soft" id="bulkRep">Заменить все ${many}</button></div></details>
+    <div class="list">` + list.map((x, i) => `<div class="eq"><div class="row"><h3 class="grow">${i + 1}</h3>
+      <button class="icon-btn" data-up="${i}" aria-label="Выше" title="Выше" ${i ? '' : 'disabled'}>${ic('up')}</button><button class="icon-btn" data-rm="${i}" aria-label="Удалить" title="Удалить">${ic('x')}</button></div>${E.item(x, i)}</div>`).join('') + `</div>
+    <button class="btn soft" id="addQ" style="margin-top:28px" ${E.max && list.length >= E.max ? 'disabled' : ''}>${E.add}</button>`;
+  const need = () => { if ($('#need')) $('#need').textContent = Math.min(MAX_WHEEL, (g.goal || 6) * 2 - 1); }; need();
 
   el.querySelectorAll('[data-f]').forEach(inp => inp.oninput = () => {
     const ks = inp.dataset.f.split('.'); let o = g;
     for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]];
-    o[ks.at(-1)] = inp.type === 'number' ? +inp.value : inp.value;
+    o[ks.at(-1)] = inp.type === 'checkbox' ? inp.checked : inp.type === 'number' ? +inp.value : inp.value; need();
   });
   el.querySelectorAll('[data-c]').forEach(r => r.onchange = () => { g.questions[+r.dataset.c].correct = +r.value; });
   el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { list.splice(+b.dataset.rm, 1); renderDraft(); });
-  el.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; if (i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; renderDraft(); } });
-  $('#addQ').onclick = () => { list.push(kind === 'millionaire' ? blankQ(list.length) : blankCat('Категория ' + (list.length + 1))); renderDraft(); };
+  el.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [list[i - 1], list[i]] = [list[i], list[i - 1]]; renderDraft(); });
+  $('#addQ').onclick = () => { list.push(E.blank(list.length)); renderDraft(); [...el.querySelectorAll('.eq')].at(-1).querySelector('input,textarea').focus(); };
   const bulk = replace => {
-    const items = kind === 'millionaire' ? parseMill($('#bulk').value) : parseMel($('#bulk').value);
-    if (!items.length) return toast('Не получилось разобрать текст');
+    const items = E.parse($('#bulk').value);
+    if (!items.length) return toast('Не получилось разобрать текст. Сверься с примером');
     if (replace) list.length = 0;
-    if (kind === 'millionaire') items.forEach(q => { q.value = LADDER[list.length] ?? LADDER.at(-1); list.push(q); }); else list.push(...items);
-    renderDraft(); toast('Добавлено: ' + items.length);
+    const fit = E.max ? items.slice(0, Math.max(0, E.max - list.length)) : items;
+    fit.forEach(x => { if (kind === 'millionaire') x.value = LADDER[list.length] ?? LADDER.at(-1); list.push(x); });
+    renderDraft(); toast('Добавлено: ' + fit.length + (fit.length < items.length ? '. Остальные не влезли, максимум ' + E.max : ''));
   };
   $('#bulkAdd').onclick = () => bulk(false);
-  $('#bulkRep').onclick = () => confirm('Заменить все текущие?') && bulk(true);
+  $('#bulkRep').onclick = () => confirm('Заменить все ' + many + '?') && bulk(true);
   $('#back').onclick = () => { if (confirm('Выйти без сохранения?')) { draft = null; renderEditorList(); } };
   $('#save').onclick = () => {
-    if (kind === 'millionaire' && g.questions.some(q => !q.q.trim())) return toast('Есть пустой вопрос');
+    if (!list.length) return toast('Добавь хотя бы один пункт');
+    if (kind !== 'melody') { const i = list.findIndex(q => !q.q.trim()); if (i >= 0) return toast('Пустой вопрос: ' + (i + 1)); }
+    if (kind === 'wheel') { const i = list.findIndex(q => !q.answer.trim()); if (i >= 0) return toast('Нет ответа у вопроса ' + (i + 1)); }
     send('saveGame', { kind, game: g }); draft = null; setTimeout(renderEditorList, 150);
   };
 }
 
+function parseWheel(t) {
+  return t.replace(/\r/g, '').split(/\n\s*\n/).map(b => b.split('\n').map(s => s.trim()).filter(Boolean)).filter(b => b.length >= 2)
+    .map(b => ({ ...blankW(), q: b[0].replace(/^#\s*/, ''), box: b[0].startsWith('#'), answer: b[1], from: b[2] || '' }));
+}
 function parseMill(t) {
   return t.replace(/\r/g, '').split(/\n\s*\n/).map(b => b.split('\n').map(s => s.trim()).filter(Boolean)).filter(b => b.length >= 5).map(b => {
     const ans = b.slice(1, 5); let correct = ans.findIndex(a => a.startsWith('*')); if (correct < 0) correct = 0;
