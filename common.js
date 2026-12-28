@@ -5,7 +5,7 @@ const L = 'ABCD';
 
 function connect(h) {
   let ws, retry = null;
-  const api = { send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); } };
+  const api = { send(o) { if (!ws || ws.readyState !== 1) return false; ws.send(JSON.stringify(o)); return true; } };
   function open() {
     clearTimeout(retry); retry = null;
     // On GitHub Pages config.js sets window.GAME_SERVER = 'wss://…'; locally — same host.

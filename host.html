@@ -9,7 +9,7 @@
 <title>Пульт ведущего</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800;900&family=Sofia+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
 <style>
   html { scroll-padding-top: 70px; }
@@ -123,6 +123,7 @@
       <div class="row wrap"><button class="btn sm" id="tvBtn">Экран для ТВ</button><button class="btn sm soft" id="tvCopy">Ссылка для ТВ</button></div>
       <div class="row wrap"><button class="btn sm soft" id="deviceBtn">Пульт на другом устройстве</button><button class="btn sm soft" id="newRoomBtn">Новая комната</button></div>
     </div>
+    <div id="accPanel"></div>
     <div id="side"></div>
     <details id="soundPanel" style="margin:0"><summary>Звуки</summary><div class="col" style="margin-top:14px"><div class="pads" id="pads"></div>
       <p class="mute small">Кнопки играют на экране ТВ и на этом пульте, если там включён звук. Любой звук можно заменить своим файлом. Он останется в этом браузере, поэтому для ТВ открой экран ТВ на этом же устройстве.</p><div id="slots"></div></div></details>
@@ -131,7 +132,7 @@
 
 <div id="editor" hidden class="ed"></div>
 
-<script src="config.js?v=19"></script><script src="sound.js?v=19"></script><script src="common.js?v=19"></script>
+<script src="config.js?v=20"></script><script src="sound.js?v=20"></script><script src="common.js?v=20"></script>
 <script>
 const LADDER = [100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 125000, 250000, 500000, 1000000];
 // This device's host id: anyone can be a host, no password. Games are kept per host id.
@@ -143,7 +144,13 @@ if (!owner || !/^[A-Za-z0-9_-]{6,64}$/.test(owner)) owner = (crypto.randomUUID ?
 store.set('hostKey', owner);
 // Opened via "my panel on another device" (?key=…, no room yet): ask for my latest room, not a new one.
 let roomCode = (qs.get('room') || store.get('hostRoom') || (qs.get('key') ? 'LAST' : '')).toUpperCase();
-let S = null, tab = 'live', showHint = false, draft = null, step = 100;
+let S = null, tab = 'live', showHint = false, draft = null, step = 100, saving = false, saveTimer = null;
+// The game being edited is kept in this browser until the server confirms it is saved.
+try { draft = JSON.parse(store.get('draft') || 'null'); if (!draft || !draft.g || !['millionaire', 'melody', 'wheel'].includes(draft.kind)) draft = null; } catch { draft = null; }
+if (draft && draft.owner !== owner) draft = null;
+function setDraft(d) { draft = d; keepDraft(); }
+function keepDraft() { store.set('draft', draft ? JSON.stringify({ ...draft, owner }) : ''); }
+function saveFailed() { if (!saving) return; saving = false; clearTimeout(saveTimer); const b = $('#save'); if (b) { b.disabled = false; b.textContent = 'Сохранить'; } }
 
 const net = connect({
   open() { $('#conn').textContent = ''; net.send({ t: 'host', owner, room: roomCode }); },
@@ -159,12 +166,23 @@ const net = connect({
   sfx(m) { m.name === 'stop' ? Snd.stop() : Snd.play(m.name); },
   state(m) {
     const first = !S; S = m.s; S.at = Date.now(); wheelSounds(S.wheel);
-    if (first) initInvite();
-    renderLive();
+    if (first) { initInvite(); if (draft && tab === 'live') toast('Есть несохранённая игра, она во вкладке «Вопросы»'); }
+    renderLive(); if (S.login !== accShown) drawAcc();
     if (tab === 'editor' && !draft) renderEditorList();
   },
-  saved() { toast('Сохранено'); },
-  error(m) { toast(m.text); },
+  saved() {
+    toast('Сохранено');
+    if (saving) { saving = false; clearTimeout(saveTimer); setDraft(null); if (tab === 'editor') renderEditorList(); }
+  },
+  error(m) { toast(m.text); saveFailed(); },
+  // Answer to register / login.
+  account(m) {
+    if (m.error) { accMsg = m.error; return drawAcc(); }
+    accMsg = '';
+    if (!m.owner) { S.login = m.login; accOpen = false; drawAcc(); return toast('Готово. Теперь можно входить с любого устройства'); }
+    owner = m.owner; store.set('hostKey', owner); roomCode = 'LAST'; S = null; setDraft(null); accOpen = false;
+    toast('Вход выполнен'); net.send({ t: 'host', owner, room: roomCode });
+  },
   // Another screen of ours deleted this room: go to our latest room (server picks it).
   roomGone(m) { S = null; toast('Комната ' + m.code + ' удалена'); net.send({ t: 'host', owner, room: m.code }); },
 });
@@ -239,6 +257,32 @@ function drawSlots() {
 }
 $('#soundPanel').ontoggle = drawSlots;
 
+// ---------- host account ----------
+let accOpen = false, accNew = true, accMsg = '', accShown;
+const ownGames = () => S && Object.values(S.games).flat().some(g => !String(g.id).startsWith('demo-'));
+function drawAcc() {
+  if (!S) return; accShown = S.login;
+  const el = $('#accPanel'), keep = $('#accLogin') ? $('#accLogin').value : S.login || '';
+  if (!accOpen) {
+    el.innerHTML = S.login ? `<h3>Ты вошёл как ${esc(S.login)}</h3><p class="mute small">Эти игры откроются на любом устройстве по логину и паролю.</p><div class="row wrap" style="margin-top:10px"><button class="btn sm soft" data-acc="new">Сменить пароль</button><button class="btn sm soft" data-acc="in">Другой аккаунт</button></div>`
+      : `<h3>Не потеряй свои игры</h3><p class="mute small">Сейчас они открываются только в этом браузере. Придумай логин и пароль, чтобы входить откуда угодно.</p><div class="row wrap" style="margin-top:10px"><button class="btn sm" data-acc="new">Создать логин</button><button class="btn sm soft" data-acc="in">У меня уже есть</button></div>`;
+    el.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => { accOpen = true; accNew = b.dataset.acc === 'new'; accMsg = ''; drawAcc(); $('#accLogin').focus(); });
+    return;
+  }
+  el.innerHTML = `<h3>${accNew ? (S.login ? 'Новый пароль' : 'Создать логин') : 'Войти'}</h3><form id="accForm" class="col">
+    <input id="accLogin" name="username" autocomplete="username" maxlength="30" placeholder="Логин" aria-label="Логин" autocapitalize="none" required value="${esc(keep)}">
+    <input id="accPass" name="password" type="password" autocomplete="${accNew ? 'new-password' : 'current-password'}" minlength="8" maxlength="200" placeholder="${accNew ? 'Пароль, от 8 символов' : 'Пароль'}" aria-label="Пароль" required>
+    ${accMsg ? `<p role="alert" style="color:#b3121d;font-weight:700">${esc(accMsg)}</p>` : ''}
+    ${accNew ? '<p class="mute small">Почты здесь нет, восстановить пароль нельзя. Запиши его.</p>' : ''}
+    <div class="row wrap"><button class="btn sm">${accNew ? 'Сохранить' : 'Войти'}</button><button type="button" class="btn sm soft" id="accCancel">Отмена</button></div></form>`;
+  $('#accCancel').onclick = () => { accOpen = false; accMsg = ''; drawAcc(); };
+  $('#accForm').onsubmit = e => {
+    e.preventDefault();
+    if (!accNew && !S.login && ownGames() && !confirm('В этом браузере уже есть твои игры без логина. После входа они отсюда пропадут. Если они нужны, сначала создай для них логин. Всё равно войти?')) return;
+    if (!net.send({ t: accNew ? 'register' : 'login', login: $('#accLogin').value, password: $('#accPass').value })) { accMsg = 'Нет связи. Попробуй ещё раз.'; drawAcc(); }
+  };
+}
+
 // ---------- live ----------
 function renderLive() {
   if (!S) return;
@@ -266,7 +310,7 @@ function renderLive() {
       <span class="grow mute small">${r.current ? 'Ты здесь' : ago(r.updated)}, ${plural(r.players, 'гость', 'гостя', 'гостей')}, ${modeName[r.mode] || ''}</span>
       ${r.current ? '' : `<button class="btn sm soft" data-openroom="${esc(r.code)}">Открыть</button>`}
       <button class="icon-btn" aria-label="Удалить комнату" title="Удалить комнату" data-delroom="${esc(r.code)}" data-cur="${r.current ? 1 : ''}" data-n="${r.players}">${ic('x')}</button></div>`).join('') +
-    `<p class="mute small" style="margin-top:8px">Комната удалится сама через 3 дня без игры. Вопросы останутся.</p></div>`;
+    `<p class="mute small" style="margin-top:8px">Комнаты с гостями и очками хранятся, пока ты их не удалишь. Пустые исчезают через 3 дня.</p></div>`;
   $('#side').innerHTML = s;
   document.querySelectorAll('[data-openroom]').forEach(b => b.onclick = () => send('openRoom', { code: b.dataset.openroom }));
   document.querySelectorAll('[data-delroom]').forEach(b => b.onclick = () => {
@@ -388,6 +432,7 @@ function wheelStage(w) {
 // ---------- editor ----------
 function newDraft(kind) {
   const n = ' ' + (S.games[kind].length + 1);
+  if (draft && !confirm('Есть несохранённый черновик «' + draft.g.title + '». Удалить его и начать новую игру?')) return setTab('editor');
   draft = { kind, g: kind === 'millionaire' ? { title: 'Миллионер' + n, questions: [blankQ(0)] }
     : kind === 'wheel' ? { title: 'Что? Где? Когда?' + n, seconds: 60, goal: 6, questions: [blankW()] }
     : { title: 'Мелодия' + n, categories: [blankCat('Категория 1'), blankCat('Категория 2'), blankCat('Категория 3')] } };
@@ -397,7 +442,7 @@ function newDraft(kind) {
 document.addEventListener('click', e => {
   const n = e.target.closest('[data-gonew]'); if (n) return newDraft(n.dataset.gonew);
   const ed = e.target.closest('[data-goedit]');
-  if (ed) { const [k, id] = ed.dataset.goedit.split('|'); const g = S.games[k].find(x => x.id === id); if (g) { draft = { kind: k, g: structuredClone(g) }; setTab('editor'); } }
+  if (ed) { const [k, id] = ed.dataset.goedit.split('|'); const g = S.games[k].find(x => x.id === id); if (g) { if (draft && !confirm('Есть несохранённый черновик «' + draft.g.title + '». Удалить его и открыть другую игру?')) return setTab('editor'); draft = { kind: k, g: structuredClone(g) }; setTab('editor'); } }
 });
 function renderEditorList() {
   if (!S) return;
@@ -447,14 +492,15 @@ function renderDraft() {
     <div class="list">` + list.map((x, i) => `<div class="eq"><div class="row"><h3 class="grow">${i + 1}</h3>
       <button class="icon-btn" data-up="${i}" aria-label="Выше" title="Выше" ${i ? '' : 'disabled'}>${ic('up')}</button><button class="icon-btn" data-rm="${i}" aria-label="Удалить" title="Удалить">${ic('x')}</button></div>${E.item(x, i)}</div>`).join('') + `</div>
     <button class="btn soft" id="addQ" style="margin-top:28px" ${E.max && list.length >= E.max ? 'disabled' : ''}>${E.add}</button>`;
+  keepDraft();
   const need = () => { if ($('#need')) $('#need').textContent = Math.min(MAX_WHEEL, (g.goal || 6) * 2 - 1); }; need();
 
   el.querySelectorAll('[data-f]').forEach(inp => inp.oninput = () => {
     const ks = inp.dataset.f.split('.'); let o = g;
     for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]];
-    o[ks.at(-1)] = inp.type === 'checkbox' ? inp.checked : inp.type === 'number' ? +inp.value : inp.value; need();
+    o[ks.at(-1)] = inp.type === 'checkbox' ? inp.checked : inp.type === 'number' ? +inp.value : inp.value; need(); keepDraft();
   });
-  el.querySelectorAll('[data-c]').forEach(r => r.onchange = () => { g.questions[+r.dataset.c].correct = +r.value; });
+  el.querySelectorAll('[data-c]').forEach(r => r.onchange = () => { g.questions[+r.dataset.c].correct = +r.value; keepDraft(); });
   el.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { list.splice(+b.dataset.rm, 1); renderDraft(); });
   el.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; [list[i - 1], list[i]] = [list[i], list[i - 1]]; renderDraft(); });
   $('#addQ').onclick = () => { list.push(E.blank(list.length)); renderDraft(); [...el.querySelectorAll('.eq')].at(-1).querySelector('input,textarea').focus(); };
@@ -468,12 +514,16 @@ function renderDraft() {
   };
   $('#bulkAdd').onclick = () => bulk(false);
   $('#bulkRep').onclick = () => confirm('Заменить все ' + many + '?') && bulk(true);
-  $('#back').onclick = () => { if (confirm('Выйти без сохранения?')) { draft = null; renderEditorList(); } };
+  $('#back').onclick = () => { if (confirm('Выйти без сохранения?')) { setDraft(null); renderEditorList(); } };
   $('#save').onclick = () => {
     if (!list.length) return toast('Добавь хотя бы один пункт');
     if (kind !== 'melody') { const i = list.findIndex(q => !q.q.trim()); if (i >= 0) return toast('Пустой вопрос: ' + (i + 1)); }
     if (kind === 'wheel') { const i = list.findIndex(q => !q.answer.trim()); if (i >= 0) return toast('Нет ответа у вопроса ' + (i + 1)); }
-    send('saveGame', { kind, game: g }); draft = null; setTimeout(renderEditorList, 150);
+    if (!g.id) g.id = Math.random().toString(36).slice(2, 12); // a repeated save must not make a second copy
+    keepDraft();
+    if (!send('saveGame', { kind, game: g })) return toast('Нет связи. Черновик цел, сохрани ещё раз чуть позже');
+    saving = true; $('#save').disabled = true; $('#save').textContent = 'Сохраняю';
+    saveTimer = setTimeout(() => { saveFailed(); toast('Сервер не ответил. Черновик цел, сохрани ещё раз'); }, 6000);
   };
 }
 
