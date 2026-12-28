@@ -26,7 +26,7 @@ const plural = (n, a, b, c) => { const m = Math.abs(n) % 100, k = m % 10; return
 const KINDS = { // the three boxes on the shelf
   millionaire: { mode: 'mill', cls: 'g-mill', name: 'Миллионер', start: 'startMill', size: g => plural(g.questions.length, 'вопрос', 'вопроса', 'вопросов') },
   melody: { mode: 'melody', cls: 'g-melody', name: 'Угадай мелодию', start: 'startMelody', size: g => plural(g.categories.length, 'категория', 'категории', 'категорий') },
-  wheel: { mode: 'wheel', cls: 'g-wheel', name: 'Волчок', start: 'startWheel', size: g => plural(g.questions.length, 'конверт', 'конверта', 'конвертов') },
+  wheel: { mode: 'wheel', cls: 'g-wheel', name: 'Что? Где? Когда?', start: 'startWheel', size: g => plural(g.questions.length, 'конверт', 'конверта', 'конвертов') },
 };
 const gameClass = mode => (Object.values(KINDS).find(k => k.mode === mode) || {}).cls || '';
 
@@ -102,7 +102,7 @@ let lastSector = null;
   requestAnimationFrame(spinLoop);
 })();
 
-const versusHtml = w => `<div class="versus"><div>Команда<br><b>${w.experts}</b></div><div class="small mute center">до ${w.goal}</div><div>Вопросы<br><b>${w.viewers}</b></div></div>`;
+const versusHtml = w => `<div class="versus"><div>Знатоки<br><b>${w.experts}</b></div><div class="small mute center">до ${w.goal}</div><div>Зрители<br><b>${w.viewers}</b></div></div>`;
 const clockHtml = (w, at) => `<div class="clock" data-until="${at + w.thinkLeft}" data-hot="10">${Math.ceil(w.thinkLeft / 1000)}</div>`;
 const blackBox = () => `<svg class="blackbox" viewBox="0 0 170 120" role="img" aria-label="Чёрный ящик"><path d="M10 34L42 8h118l-24 26z" fill="#3a3f47"/><path d="M136 34l24-26v72l-24 32z" fill="#000"/><path d="M10 34h126v78H10z" fill="#15181d"/><path d="M62 62h22v14H62z" fill="#8b929c"/></svg>`;
 

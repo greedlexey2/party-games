@@ -9,7 +9,7 @@
 <title>Пульт ведущего</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800;900&family=Sofia+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
 <style>
   html { scroll-padding-top: 70px; }
@@ -131,7 +131,7 @@
 
 <div id="editor" hidden class="ed"></div>
 
-<script src="config.js?v=16"></script><script src="sound.js?v=16"></script><script src="common.js?v=16"></script>
+<script src="config.js?v=17"></script><script src="sound.js?v=17"></script><script src="common.js?v=17"></script>
 <script>
 const LADDER = [100, 200, 300, 500, 1000, 2000, 4000, 8000, 16000, 32000, 64000, 125000, 250000, 500000, 1000000];
 // This device's host id: anyone can be a host, no password. Games are kept per host id.
@@ -261,7 +261,7 @@ function renderLive() {
         <button class="btn sm soft" data-act="resetScores" data-confirm="Обнулить очки у всех гостей?">Обнулить</button></div>`)
     : '<p class="mute">Пока никого. Покажи гостям QR-код.</p>') + `</div>`;
   const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'только что' : m < 60 ? m + ' мин назад' : m < 1440 ? Math.round(m / 60) + ' ч назад' : Math.round(m / 1440) + ' дн. назад'; };
-  const modeName = { lobby: 'ждут игру', mill: 'миллионер', melody: 'мелодия', wheel: 'волчок', final: 'итоги' };
+  const modeName = { lobby: 'ждут игру', mill: 'миллионер', melody: 'мелодия', wheel: 'что где когда', final: 'итоги' };
   s += `<div><h3>Мои комнаты</h3>` + S.myRooms.map(r => `<div class="pl"><span class="num">${esc(r.code)}</span>
       <span class="grow mute small">${r.current ? 'Ты здесь' : ago(r.updated)}, ${plural(r.players, 'гость', 'гостя', 'гостей')}, ${modeName[r.mode] || ''}</span>
       ${r.current ? '' : `<button class="btn sm soft" data-openroom="${esc(r.code)}">Открыть</button>`}
@@ -363,8 +363,8 @@ function melodyStage(m) {
 
 // The host's desk: one main button per phase; the answer is always in front of the host, never on other screens.
 function wheelStage(w) {
-  const head = { ready: 'Крути волчок', spin: 'Крутится…', envelope: w.box ? 'Чёрный ящик' : 'Конверт ' + (w.idx + 1), question: 'Прочитай вопрос вслух', think: 'Команда думает', answer: w.captainName ? 'Отвечает ' + esc(w.captainName) : 'Слушаем ответ команды',
-    result: w.lastOk ? 'Очко команде' : 'Очко вопросам', over: w.experts > w.viewers ? 'Команда победила' : w.experts < w.viewers ? 'Победили вопросы' : 'Ничья' }[w.phase];
+  const head = { ready: 'Крути волчок', spin: 'Крутится…', envelope: w.box ? 'Чёрный ящик' : 'Конверт ' + (w.idx + 1), question: 'Прочитай вопрос вслух', think: 'Знатоки думают', answer: w.captainName ? 'Отвечает ' + esc(w.captainName) : 'Слушаем ответ знатоков',
+    result: w.lastOk ? 'Очко знатокам' : 'Очко зрителям', over: w.experts > w.viewers ? 'Знатоки победили' : w.experts < w.viewers ? 'Победили зрители' : 'Ничья' }[w.phase];
   let h = `<div class="stage-head"><h2 style="font-size:46px">${head}</h2>${quit}</div><div class="desk"><div>`;
   if (w.q && !['ready', 'spin', 'over'].includes(w.phase)) h += `<div class="plate"><p class="q">${esc(w.q)}</p><p class="answer"><span class="mute small">${w.phase === 'result' ? 'Ответ видят все' : 'Ответ видишь только ты'}</span><b>${esc(w.answer) || 'не записан'}</b></p>${w.from ? `<p class="mute" style="margin:12px 0 0">Прислал: ${esc(w.from)}</p>` : ''}</div>`;
   if (w.phase === 'think') h += `<div style="margin-top:26px">${clockHtml(w, S.at)}</div>`;
@@ -389,7 +389,7 @@ function wheelStage(w) {
 function newDraft(kind) {
   const n = ' ' + (S.games[kind].length + 1);
   draft = { kind, g: kind === 'millionaire' ? { title: 'Миллионер' + n, questions: [blankQ(0)] }
-    : kind === 'wheel' ? { title: 'Волчок' + n, seconds: 60, goal: 6, questions: [blankW()] }
+    : kind === 'wheel' ? { title: 'Что? Где? Когда?' + n, seconds: 60, goal: 6, questions: [blankW()] }
     : { title: 'Мелодия' + n, categories: [blankCat('Категория 1'), blankCat('Категория 2'), blankCat('Категория 3')] } };
   setTab('editor');
 }

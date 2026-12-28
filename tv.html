@@ -9,7 +9,7 @@
 <title>Экран для ТВ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800;900&family=Sofia+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous"></script>
 <style>
   /* Sized for a TV across the room: everything scales with the viewport. */
@@ -68,7 +68,7 @@
 <body>
 <div class="tv"><div id="join"></div><main id="app"><h1>Подключаемся…</h1></main></div>
 <button class="btn sm" id="sound"></button>
-<script src="config.js?v=16"></script><script src="sound.js?v=16"></script><script src="common.js?v=16"></script>
+<script src="config.js?v=17"></script><script src="sound.js?v=17"></script><script src="common.js?v=17"></script>
 <script>
 // Spectator screen for the TV: no controls, no answers before they are revealed.
 // Opened from the host panel; the link carries a secret token, so a room code alone is not enough.
@@ -164,14 +164,14 @@ function melody(m) {
 
 function wheel(w) {
   const side = (title, text = '') => `<div>${versusHtml(w)}<h1 style="margin-top:3rem">${title}</h1>${text ? `<p>${text}</p>` : ''}</div>`;
-  if (w.phase === 'over') return side(w.experts > w.viewers ? 'Команда победила!' : w.experts < w.viewers ? 'Победили вопросы' : 'Ничья');
+  if (w.phase === 'over') return side(w.experts > w.viewers ? 'Знатоки победили!' : w.experts < w.viewers ? 'Победили зрители' : 'Ничья');
   if (w.phase === 'ready') return `<div class="spin">${wheelSvg(w, S.at)}${side('Крутим волчок', w.captainName ? 'Капитан: ' + esc(w.captainName) : '')}</div>`;
   if (w.phase === 'spin') return `<div class="spin">${wheelSvg(w, S.at)}${side('Крутится…')}</div>`;
   if (w.phase === 'envelope') return `<div class="spin">${w.box ? blackBox() : wheelSvg(w, S.at)}${side(w.box ? 'Чёрный ящик' : 'Конверт ' + (w.idx + 1), (w.landed !== w.idx ? 'Этот сектор уже сыграл, берём следующий по часовой. ' : '') + (w.from ? 'Вопрос прислал: ' + esc(w.from) : ''))}</div>`;
   const think = w.phase === 'think';
   return `<div><div class="duel" ${think ? '' : 'style="grid-template-columns:minmax(0,1fr)"'}><div class="plate"><p class="q">${esc(w.q)}</p>${w.phase === 'result' ? `<h2 style="margin-top:1.6rem">${esc(w.answer)}</h2>` : ''}</div>${think ? clockHtml(w, S.at) : ''}</div>
-    <h1 style="margin-top:2rem">${{ question: 'Слушаем вопрос', think: 'Думаем вслух', answer: w.captainName ? 'Отвечает ' + esc(w.captainName) : 'Отвечайте!', result: w.lastOk ? 'Верно! Очко команде' : 'Неверно. Очко вопросам' }[w.phase]}</h1>
-    <p>Команда ${w.experts}, вопросы ${w.viewers}. Играем до ${w.goal}</p></div>`;
+    <h1 style="margin-top:2rem">${{ question: 'Слушаем вопрос', think: 'Думаем вслух', answer: w.captainName ? 'Отвечает ' + esc(w.captainName) : 'Отвечайте!', result: w.lastOk ? 'Верно! Очко знатокам' : 'Неверно. Очко зрителям' }[w.phase]}</h1>
+    <p>Знатоки ${w.experts}, зрители ${w.viewers}. Играем до ${w.goal}</p></div>`;
 }
 
 // Browsers only allow sound after a tap on the page, hence the button.

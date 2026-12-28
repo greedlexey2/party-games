@@ -9,7 +9,7 @@
 <title>Игра</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@800;900&family=Sofia+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 <style>
   body { padding: calc(14px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom)); }
   main { max-width: 520px; margin: 0 auto; }
@@ -27,7 +27,7 @@
 </head>
 <body>
 <main id="app"></main>
-<script src="config.js?v=16"></script><script src="common.js?v=16"></script>
+<script src="config.js?v=17"></script><script src="common.js?v=17"></script>
 <script>
 let pid = null;
 try { pid = localStorage.getItem('pid'); } catch {}
@@ -138,7 +138,7 @@ function melody(m) {
 // One team against the questions: phones only show what is going on, the answer is spoken aloud.
 function wheel(w) {
   let h = versusHtml(w) + '<div style="height:22px"></div>';
-  if (w.phase === 'over') return h + `<h1>${w.experts > w.viewers ? 'Команда победила' : w.experts < w.viewers ? 'Победили вопросы' : 'Ничья'}</h1>`;
+  if (w.phase === 'over') return h + `<h1>${w.experts > w.viewers ? 'Знатоки победили' : w.experts < w.viewers ? 'Победили зрители' : 'Ничья'}</h1>`;
   if (w.phase === 'ready' || w.phase === 'spin') return h + wheelSvg(w, S.at) + (w.captainIsMe ? '<p class="status center">Ты капитан: за тобой ответ команды</p>' : '');
   if (w.phase === 'envelope') return h + `<h1>${w.box ? 'Чёрный ящик' : 'Конверт ' + (w.idx + 1)}</h1>${w.from ? `<p>Вопрос прислал: ${esc(w.from)}</p>` : ''}<div style="margin-top:18px">${w.box ? blackBox() : wheelSvg(w, S.at)}</div>`;
   if (w.phase === 'think') h += clockHtml(w, S.at) + '<div style="height:20px"></div>';
